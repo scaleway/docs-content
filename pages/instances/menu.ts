@@ -47,7 +47,7 @@ export const instancesMenu = {
           slug: 'connect-to-instance',
         },
         {
-          label: 'Use flexible IPs',
+          label: 'Use public IPs',
           slug: 'use-flexips',
         },
         {

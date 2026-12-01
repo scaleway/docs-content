@@ -11,6 +11,10 @@ export const objectStorageMenu = {
           slug: 'understanding-object-storage',
         },
         {
+          label: 'Object Storage performance',
+          slug: 'object-storage-performance',
+        },
+        {
           label: 'Glossary',
           slug: 'glossary',
         },

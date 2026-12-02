@@ -27,6 +27,10 @@ export const cockpitMenu = {
           slug: 'create-token',
         },
         {
+          label: 'Migrate from Cockpit tokens to IAM API keys',
+          slug: 'migrate-tokens-to-iam-api-keys',
+        },
+        {
           label: 'Create a custom data source',
           slug: 'create-external-data-sources',
         },

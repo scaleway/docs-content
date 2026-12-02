@@ -70,10 +70,6 @@ export const ipamMenu = {
           label: 'IPV6 and the Scaleway ecosystem',
           slug: 'ipv6',
         },
-        {
-          label: 'Understanding billing for IP addresses',
-          slug: 'understanding-ip-billing',
-        },
       ],
       label: 'Additional Content',
       slug: 'reference-content',

@@ -247,6 +247,10 @@ export const instancesMenu = {
           slug: 'understanding-automatic-network-hot-reconfiguration',
         },
         {
+          label: 'Understanding Scaleway guest packages',
+          slug: 'understanding-scaleway-guest-packages',
+        },
+        {
           label: 'Understanding security groups for Private Network interfaces',
           slug: 'understanding-security-groups-private-network-interfaces',
         },

@@ -47,12 +47,8 @@ export const instancesMenu = {
           slug: 'connect-to-instance',
         },
         {
-          label: 'Use public IPs',
+          label: 'Use flexible IPs',
           slug: 'use-flexips',
-        },
-        {
-          label: 'Migrate flexible IPs to IPAM',
-          slug: 'migrate-ipam',
         },
         {
           label: 'Migrate Local Storage volumes to Block Storage',

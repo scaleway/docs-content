@@ -61,7 +61,7 @@ export const dataOrchestratorMenu = {
           slug: 'cron-schedules',
         },
         {
-          label: 'DSL concepts page',
+          label: 'DSL concepts',
           slug: 'dsl',
         },
         {

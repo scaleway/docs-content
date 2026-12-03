@@ -4,7 +4,7 @@ import sys
 import requests
 
 CATALOG_URL = "https://api.scaleway.com/product-catalog/v2alpha1/public-catalog/products"
-DOC_FILE_PATH = "pages/generative-apis/reference-content/supported-models.mdx"
+DOC_FILE_PATH = "pages/generative-apis/model-capabilities/supported-models.mdx"
 
 TASK_MAPPING = {
     "chat": "Text",

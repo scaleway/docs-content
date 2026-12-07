@@ -269,8 +269,8 @@ export const kubernetesMenu = {
           slug: 'kubernetes-shared-responsibility-model',
         },
       ],
-      label: 'Service definition and offers',
-      slug: 'service-definition-offers',
+      label: 'Service definition',
+      slug: 'service-definition',
     },    
     {
       label: 'FAQ',

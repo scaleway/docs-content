@@ -67,6 +67,10 @@ export const domainsAndDnsMenu = {
           slug: 'manage-dns-records',
         },
         {
+          label: 'Import and export DNS zones',
+          slug: 'import-export-dns-zones',
+        },
+        {
           label: 'Add an external domain',
           slug: 'add-external-domain',
         },

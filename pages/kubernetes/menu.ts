@@ -139,6 +139,10 @@ export const kubernetesMenu = {
           label: 'Wildcard DNS routing',
           slug: 'wildcard-dns',
         },
+        {
+          label: 'Reach the API server via the VPC endpoint',
+          slug: 'reach-api-server-via-vpc',
+        },        
       ],
       label: 'Networking',
       slug: 'networking',
@@ -226,10 +230,6 @@ export const kubernetesMenu = {
         {
           label: 'Recover ETCD database space for a cluster',
           slug: 'recover-space-etcd',
-        },
-        {
-          label: 'Reach the API server via the VPC endpoint',
-          slug: 'reach-api-server-via-vpc',
         },
         {
           label:

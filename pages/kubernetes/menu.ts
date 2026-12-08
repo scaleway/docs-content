@@ -231,7 +231,7 @@ export const kubernetesMenu = {
           slug: 'recover-space-etcd',
         },
         {
-          label: 'Modify kernel parameters in a Kubernetes cluster using a DaemonSet',
+          label: 'Modify kernel parameters in a cluster using a DaemonSet',
           slug: 'modifying-kernel-parameters-kubernetes-cluster',
         },        
         {

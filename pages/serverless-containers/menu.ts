@@ -138,6 +138,10 @@ export const serverlessContainersMenu = {
           label: 'Secure a container',
           slug: 'secure-a-container',
         },
+        {
+          label: 'Data privacy',
+          slug: 'data-privacy',
+        },
       ],
       label: 'Network and security',
       slug: 'network-and-security',

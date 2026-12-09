@@ -73,7 +73,7 @@ export const kubernetesMenu = {
           slug: 'enable-easy-deploy',
         },
         {
-          label: 'Using the Kapsule autoheal feature',
+          label: 'Use the Kapsule autoheal feature',
           slug: 'using-kapsule-autoheal-feature',
         },        
         {

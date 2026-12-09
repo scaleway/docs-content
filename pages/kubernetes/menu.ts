@@ -195,11 +195,7 @@ export const kubernetesMenu = {
       slug: 'storage',
     },       
     {
-      items: [
-        {
-          label: 'Monitoring clusters',
-          slug: 'cluster-monitoring',
-        },        
+      items: [      
         {
           label: 'Monitor a Kapsule cluster with Cockpit',
           slug: 'monitor-cluster',
@@ -208,6 +204,10 @@ export const kubernetesMenu = {
           label: 'Monitor cluster data plane with Cockpit',
           slug: 'monitor-data-plane-with-cockpit',
         },
+        {
+          label: 'Monitor a Kapsule cluster with Prometheus, Grafana, and Loki',
+          slug: 'cluster-monitoring',
+        },          
         {
           label: 'Access the Kubernetes audit logs',
           slug: 'access-audit-logs',

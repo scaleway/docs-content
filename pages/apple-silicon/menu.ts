@@ -5,16 +5,22 @@ export const appleSiliconMenu = {
       slug: '../apple-silicon',
     },
     {
+      items: [
+        {
+          label: 'Understanding Apple silicon',
+          slug: 'understanding-apple-silicon',
+        },
+        {
+          label: 'Glossary',
+          slug: 'glossary',
+        },
+      ],
       label: 'Concepts',
       slug: 'concepts',
     },
     {
       label: 'Quickstart',
       slug: 'quickstart',
-    },
-    {
-      label: 'FAQ',
-      slug: 'faq',
     },
     {
       items: [
@@ -31,38 +37,6 @@ export const appleSiliconMenu = {
           slug: 'connect-to-mac-mini-ssh',
         },
         {
-          label: 'Use Private Networks',
-          slug: 'use-private-networks',
-        },
-        {
-          label: 'Remove the public IP address',
-          slug: 'remove-public-ip',
-        },
-        {
-          label: 'Install a package manager',
-          slug: 'install-package-manager-mac-mini',
-        },
-        {
-          label: 'Create a GitHub/GitLab runner',
-          slug: 'create-runner',
-        },
-        {
-          label: 'Update the OS of a Mac mini',
-          slug: 'update-os-mac-mini',
-        },
-        {
-          label: 'Upgrade to a beta version of macOS',
-          slug: 'upgrade-macos-to-beta',
-        },
-        {
-          label: 'Set up a virtual machine (VM) with UTM',
-          slug: 'setup-vm-with-utm',
-        },
-        {
-          label: 'Test MDM workflows using a VM',
-          slug: 'test-mdm-workflows',
-        },
-        {
           label: 'Reboot a Mac mini',
           slug: 'reboot-mac-mini',
         },
@@ -75,6 +49,36 @@ export const appleSiliconMenu = {
           slug: 'reinstall-mac-mini',
         },
         {
+          label: 'Delete a Mac mini',
+          slug: 'delete-mac-mini',
+        },
+      ],
+      label: 'Setup and lifecycle',
+      slug: 'setup-lifecycle',
+    },
+    {
+      items: [
+        {
+          label: 'Use Private Networks',
+          slug: 'use-private-networks',
+        },
+        {
+          label: 'Remove the public IP address',
+          slug: 'remove-public-ip',
+        },
+        {
+          label: 'Install a package manager',
+          slug: 'install-package-manager-mac-mini',
+        },
+        {
+          label: 'Update the OS of a Mac mini',
+          slug: 'update-os-mac-mini',
+        },
+        {
+          label: 'Upgrade to a beta version of macOS',
+          slug: 'upgrade-macos-to-beta',
+        },
+        {
           label: 'Adjust the available bandwidth',
           slug: 'adjust-available-bandwidth',
         },
@@ -82,13 +86,46 @@ export const appleSiliconMenu = {
           label: 'Manage your commitment plan',
           slug: 'manage-commitment-plan',
         },
+      ],
+      label: 'Configuration',
+      slug: 'configuration',
+    },
+    {
+      items: [
         {
-          label: 'Delete a Mac mini',
-          slug: 'delete-mac-mini',
+          label: 'Create a GitHub/GitLab runner',
+          slug: 'create-runner',
+        },
+        {
+          label: 'Set up a virtual machine (VM) with UTM',
+          slug: 'setup-vm-with-utm',
+        },
+        {
+          label: 'Test MDM workflows using a VM',
+          slug: 'test-mdm-workflows',
         },
       ],
-      label: 'How to',
-      slug: 'how-to',
+      label: 'Use cases',
+      slug: 'use-case',
+    },
+    {
+      items: [
+        {
+          label: 'Bare Metal shared responsibility model',
+          slug:
+            '../../elastic-metal/service-definition/shared-responsibility-model',
+        },
+        {
+          label: 'Apple silicon datasheet',
+          slug: 'apple-silicon-datasheet',
+        },
+        {
+          label: 'Scaleway Dev OS for Apple silicon',
+          slug: 'scaleway-dev-os',
+        },
+      ],
+      label: 'Service definition',
+      slug: 'service-definition',
     },
     {
       items: [
@@ -105,22 +142,8 @@ export const appleSiliconMenu = {
       slug: 'api-cli',
     },
     {
-      items: [
-        {
-          label: 'Bare Metal shared responsibility model',
-          slug: '../../elastic-metal/reference-content/shared-responsibility-model',
-        },
-        {
-          label: 'Apple silicon datasheet',
-          slug: 'apple-silicon-datasheet',
-        },
-        {
-          label: 'Scaleway Dev OS for Apple silicon',
-          slug: 'scaleway-dev-os',
-        },
-      ],
-      label: 'Additional Content',
-      slug: 'reference-content',
+      label: 'FAQ',
+      slug: 'faq',
     },
     {
       label: 'Troubleshooting',

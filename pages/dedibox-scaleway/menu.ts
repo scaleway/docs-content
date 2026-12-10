@@ -5,16 +5,22 @@ export const dediboxScalewayMenu = {
       slug: '../dedibox-scaleway',
     },
     {
+      items: [
+        {
+          label: 'Understanding Scaleway Dedibox',
+          slug: 'understanding-dedibox',
+        },
+        {
+          label: 'Glossary',
+          slug: 'glossary',
+        },
+      ],
       label: 'Concepts',
       slug: 'concepts',
     },
     {
       label: 'Quickstart',
       slug: 'quickstart',
-    },
-    {
-      label: 'FAQ',
-      slug: 'faq',
     },
     {
       items: [
@@ -30,6 +36,30 @@ export const dediboxScalewayMenu = {
           label: 'Connect to your Dedibox',
           slug: 'connect-to-dedibox',
         },
+        {
+          label: 'Reinstall a Dedibox',
+          slug: 'reinstall-dedibox',
+        },
+        {
+          label: 'Terminate a Dedibox subscription',
+          slug: 'terminate-dedibox',
+        },
+      ],
+      label: 'Setup and lifecycle',
+      slug: 'setup-lifecycle',
+    },
+    {
+      items: [
+        {
+          label: 'Modify Dedibox options',
+          slug: 'modify-server-options',
+        },
+      ],
+      label: 'Configuration',
+      slug: 'configuration',
+    },
+    {
+      items: [
         {
           label: 'Order a failover IP',
           slug: 'order-failover-ip',
@@ -47,32 +77,49 @@ export const dediboxScalewayMenu = {
           slug: 'configure-reverse-failover-ip',
         },
         {
-          label: 'Activate an IPv6 block ',
+          label: 'Activate an IPv6 block',
           slug: 'activate-ipv6-block',
         },
         {
           label: 'Configure IPv6',
           slug: 'configure-ipv6-dedibox',
         },
-        {
-          label: 'Modify Dedibox options',
-          slug: 'modify-server-options',
-        },
+      ],
+      label: 'IP management',
+      slug: 'ip-management',
+    },
+    {
+      items: [
         {
           label: 'Use rescue mode',
           slug: 'use-rescue-mode',
         },
         {
-          label: 'Reinstall a Dedibox',
-          slug: 'reinstall-dedibox',
-        },
-        {
-          label: 'Terminate a Dedibox subscription',
-          slug: 'terminate-dedibox',
+          label: 'Mounting filesystems in rescue mode',
+          slug: 'mount-fs-in-rescue-mode',
         },
       ],
-      label: 'How to',
-      slug: 'how-to',
+      label: 'Monitoring and recovery',
+      slug: 'monitoring-recovery',
+    },
+    {
+      items: [
+        {
+          label: 'Bare Metal shared responsibility model',
+          slug:
+            '../../elastic-metal/service-definition/shared-responsibility-model',
+        },
+        {
+          label: 'Dedibox and Scaleway account linking',
+          slug: 'dedibox-scaleway-linking',
+        },
+        {
+          label: 'Dedibox datasheet',
+          slug: '../../dedibox/reference-content/dedibox-datasheet',
+        },
+      ],
+      label: 'Service definition',
+      slug: 'service-definition',
     },
     {
       items: [
@@ -85,26 +132,8 @@ export const dediboxScalewayMenu = {
       slug: 'api-cli',
     },
     {
-      items: [
-        {
-          label: 'Bare Metal shared responsibility model',
-          slug: '../../elastic-metal/reference-content/shared-responsibility-model',
-        },
-        {
-          label: 'Dedibox and Scaleway account linking',
-          slug: 'dedibox-scaleway-linking',
-        },
-        {
-          label: 'Dedibox datasheet',
-          slug: '../../dedibox/reference-content/dedibox-datasheet',
-        },
-        {
-          label: 'Mounting filesystems in rescue mode',
-          slug: 'mount-fs-in-rescue-mode',
-        },
-      ],
-      label: 'Additional Content',
-      slug: 'reference-content',
+      label: 'FAQ',
+      slug: 'faq',
     },
     {
       label: 'Troubleshooting',

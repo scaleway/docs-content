@@ -5,6 +5,16 @@ export const dediboxScalewayMenu = {
       slug: '../dedibox-scaleway',
     },
     {
+      items: [
+        {
+          label: 'Understanding Scaleway Dedibox',
+          slug: 'understanding-dedibox',
+        },
+        {
+          label: 'Glossary',
+          slug: 'glossary',
+        },
+      ],
       label: 'Concepts',
       slug: 'concepts',
     },
@@ -105,10 +115,6 @@ export const dediboxScalewayMenu = {
         },
         {
           label: 'Dedibox datasheet',
-          slug: 'dedibox-datasheet',
-        },
-        {
-          label: 'Dedibox server datasheet',
           slug: '../../dedibox/reference-content/dedibox-datasheet',
         },
       ],

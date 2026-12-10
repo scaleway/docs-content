@@ -5,6 +5,16 @@ export const elasticMetalMenu = {
       slug: '../elastic-metal',
     },
     {
+      items: [
+        {
+          label: 'Understanding Elastic Metal',
+          slug: 'understanding-elastic-metal',
+        },
+        {
+          label: 'Glossary',
+          slug: 'glossary',
+        },
+      ],
       label: 'Concepts',
       slug: 'concepts',
     },

@@ -5,6 +5,16 @@ export const appleSiliconMenu = {
       slug: '../apple-silicon',
     },
     {
+      items: [
+        {
+          label: 'Understanding Apple silicon',
+          slug: 'understanding-apple-silicon',
+        },
+        {
+          label: 'Glossary',
+          slug: 'glossary',
+        },
+      ],
       label: 'Concepts',
       slug: 'concepts',
     },

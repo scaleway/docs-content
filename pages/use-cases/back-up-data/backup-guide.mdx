@@ -1,0 +1,104 @@
+---
+title: Protect data on Scaleway with a backup strategy
+description: Build a 3-tier backup strategy on Scaleway with snapshots, cross-region copies, and immutable Object Storage, using scripts, Plakar, or Veeam.
+tags: backup snapshot object-storage object-lock glacier serverless-jobs plakar veeam disaster-recovery
+dates:
+  validation: 2026-12-07
+  posted: 2026-12-07
+---
+
+A mistaken deletion, an Availability Zone (AZ) outage, a storage bug, or a ransomware attack can make critical data unavailable within minutes. On Scaleway, data protection is a shared responsibility. Scaleway provides the features (snapshots, Object Storage, lifecycle rules, object lock, and Serverless Jobs), and you define and operate the backup strategy that fits each workload.
+
+This page presents the risks that backups mitigate, a 3-tier backup architecture that supports reliable restores, and 3 ways to implement it on Scaleway: your own scripts with Serverless Jobs, Plakar, or Veeam.
+
+## Backup fundamentals
+
+### Risks to mitigate with backups
+
+Backups protect your data against loss or corruption. An effective backup strategy mitigates the following risks::
+
+- **Accidental deletion**: backups let you recover critical business assets that a user or a script deleted by mistake.
+- **Regional and network failures**: backups stored in another region keep data available during major network issues or AZ outages.
+- **Data corruption**: backups allow a clean rollback when software errors or storage bugs corrupt data.
+- **Cyberattacks**: backups allow operational recovery after a cyberattack or a ransomware incident.
+
+### 3-tier backup architecture
+
+A backup is a copy of data (files, documents, applications, or systems) stored on a separate storage medium or in another location, such as an off-site server or an Object Storage bucket. You use it to recover data after data loss, corruption, accidental deletion, or a cyberattack.
+
+A single backup cannot cover every type of failure. For a safe restore, build your strategy on 3 complementary copies, each protecting against a specific risk:
+
+| Tier | Implementation on Scaleway | Purpose | Typical schedule |
+|---|---|---|---|
+| **Local snapshot** | Block Storage and Instance snapshots, Database Instance backups | Quick rollback to a recent point in time after an accidental deletion or data corruption | Daily, kept for 1 week |
+| **Cross-region copy** | Snapshot exported to an Object Storage bucket, then copied to a bucket in another region | Separate off-site copy that survives AZ outages, regional failures, and network disruptions | Daily, kept for 1 week, or weekly, kept for 1 month, depending on how critical the data is |
+| **Immutable vault copy** | Lifecycle rule that transitions objects to the Glacier storage class, and object lock in compliance mode | Backups that no one can alter or delete, not even users with administrative permissions, to protect against ransomware and cyberattacks | Monthly, kept for 6 months |
+
+These schedules are starting points. Adjust the frequency and retention of each tier to your business requirements.
+
+### Backups, DRP, and BCP
+
+Backups are one building block of a wider resilience strategy. The following terms often come up alongside backups:
+
+- **Disaster Recovery Plan (DRP)**: the documented procedures to restore IT systems after a major incident, including failover to a secondary site or region, and failback once the incident is resolved.
+- **Recovery Time Objective (RTO)**: the maximum acceptable time to restore systems after an incident.
+- **Recovery Point Objective (RPO)**: the maximum acceptable data loss, measured in time (for example, 15 minutes or 24 hours). The RPO sets the backup frequency.
+- **Business Continuity Plan (BCP)**: the company-wide strategy to keep critical operations running during and after a disruption. A BCP covers people, facilities, and processes, not only IT.
+
+Backups protect data, a DRP restores IT systems, and a BCP keeps the business operating. This page focuses on backups.
+
+## Choose a backup approach
+
+Scaleway does not offer a centralized backup management service. To manage and schedule backups across resources such as Instances, Managed Databases, and Kubernetes clusters, choose one of the following approaches:
+
+- **Scripts and Serverless Jobs**: build your own automated workflow.
+- **Plakar**: use an agentless backup platform built on an open-source engine.
+- **Veeam**: use an enterprise backup and replication solution suited to hybrid environments.
+
+### Scripts and Serverless Jobs
+
+This approach uses [Serverless Jobs](/serverless-jobs/) to run scheduled backups with the [Scaleway CLI](https://github.com/scaleway/scaleway-cli) or the Scaleway API, and stores them in [Object Storage](/object-storage/). You do not manage dedicated backup servers.
+
+With scripts and Serverless Jobs, you can:
+
+- Automate recurring snapshots of Block Storage volumes and Managed Databases.
+- Export snapshots to Object Storage buckets.
+- Enforce custom retention policies across multiple Projects or regions, for example to delete outdated backups automatically.
+
+To set up the workflow, call the Scaleway API to create, export, and delete snapshots, and use Serverless Jobs to run these tasks daily, weekly, or monthly, depending on the use case. See [Backup strategies for Scaleway resources](/use-cases/back-up-data/strategies-back-up-scaleway-resources/) for more information.
+
+### Plakar
+
+[Plakar](https://www.plakar.io/integrations/scaleway/) is an agentless backup and recovery platform that integrates with Scaleway. It combines an open-source cryptographic engine with a centralized Control Plane, deployed as a virtual appliance in a Scaleway Project. One Control Plane can protect several Scaleway Projects, as well as resources outside Scaleway.
+
+With Plakar, you can:
+
+- **Back up Scaleway resources**: Instances, Block Storage volumes, Secret Manager secrets, Object Storage buckets, Managed Databases (PostgreSQL, MySQL, MongoDB®), and Kubernetes Kapsule clusters.
+- **Store backups securely and efficiently**: Plakar encrypts backups end-to-end and deduplicates them, so each new backup stores only what changed. For the immutable tier, you can store them in an Object Storage bucket with object lock enabled.
+- **Restore with flexibility**: restore from the Control Plane to the same Project or to another one, and copy snapshots to a second store in another region.
+- **Automate with policies**: set the backup frequency, retention, and target store for each resource from the Control Plane.
+
+The Plakar Control Plane ships as a QCOW2 appliance that runs on a Scaleway Instance. You do not install anything on the resources you protect, and the Control Plane continuously detects the resources it can protect in each Project.
+
+For more information, see the [Install Plakar Control Plane on a Scaleway Instance](/tutorials/install-plakar/) tutorial.
+
+### Veeam
+
+[Veeam® Backup & Replication™](https://www.scaleway.com/en/scaleway-and-veeam/) is a backup and replication solution that runs on Scaleway Instances and supports hybrid architectures that combine cloud and on-premises resources.
+
+With Veeam Backup & Replication, you can:
+
+- Back up any workload, such as Windows and Linux servers, VMware and Hyper-V virtual machines, databases, applications (Exchange, Active Directory, SharePoint), and storage.
+- Combine backups, replication, storage snapshots, and continuous data protection in one tool.
+- Push backups to Object Storage through the native Object Storage interface of Veeam Backup & Replication.
+
+For physical servers and Instances, a lightweight Veeam agent installed on each machine backs up and replicates the operating system, databases, and applications. For more information, see the [Using Veeam Backup & Replication with Object Storage](/tutorials/veeam-backup-replication-s3/) tutorial.
+
+## Related documentation
+
+- [Creating backups of Instances via the Scaleway API](/instances/api-cli/creating-backups/)
+- [Export a snapshot to a Scaleway Object Storage bucket](https://www.scaleway.com/en/developers/cli/block#export-a-snapshot-to-a-scaleway-object-storage-bucket) in the Scaleway CLI reference
+- [Manage backups for Database Instances](/managed-databases-for-postgresql-and-mysql/how-to/manage-backups/)
+- [How to manage lifecycle rules](/object-storage/storage-classes/lifecycle-rules/)
+- [How to use object lock](/object-storage/data-protection/object-lock/)
+- [Understanding Glacier](/object-storage/storage-classes/understanding-glacier/)

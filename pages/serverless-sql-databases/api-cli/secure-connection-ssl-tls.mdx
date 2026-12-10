@@ -4,6 +4,7 @@ description: Guide to securing your serverless SQL database connections using SS
 dates:
   validation: 2025-07-01
   posted: 2024-06-03
+draftedBy: claude-code 2.1.340
 ---
 
 This documentation will guide you through SSL/TLS configuration in your PostgreSQL-compatible client to ensure your traffic with Scaleway's Serverless SQL Databases is encrypted.
@@ -138,14 +139,25 @@ const sql = postgres({
 
 ### Node.js/Prisma
 
-You can use several drivers with Prisma, refer to their [official documentation(https://www.prisma.io/docs/orm/overview/databases/postgresql#configuring-an-ssl-connection) for more information on how to configure SSL/TLS.
+The driver used by [Prisma ORM](https://www.prisma.io/docs/orm/v7/core-concepts/supported-databases/postgresql) depends on its version and on the component that connects to your database:
 
-By default, Prisma uses its built-in PostgreSQL driver which does not support `sslmode=verify-full` and `sslrootcert=system`, but can perform certificate validity checks by using the `sslmode=require` and `sslaccept=strict` parameters. 
+- With Prisma ORM 7, Prisma Client connects through the `@prisma/adapter-pg` driver adapter, which uses [node-postgres](https://node-postgres.com/) and checks for certificate validity when `sslmode=verify-full` is set. It does not support `sslrootcert=system`, and treats this value as the path to a certificate file.
+- Prisma CLI commands, such as `prisma migrate dev`, and Prisma Client in Prisma ORM 6 and earlier, use a built-in PostgreSQL driver. This driver only performs certificate validity checks when the `sslaccept=strict` parameter is set.
 
-To ensure SSL/TLS is enforced and the server certificate is valid, add these two parameters to your connection string in your `.env` file:
+To ensure SSL/TLS is enforced and the server certificate is valid in both cases, add the `sslmode=verify-full` and `sslaccept=strict` parameters to your connection string in your `.env` file:
 
 ```bash
-DATABASE_URL=postgresql://{username}:{password}@{host}:{port}/{databasename}?sslmode=require&sslaccept=strict
+DATABASE_URL="postgresql://{username}:{password}@{host}:{port}/{databasename}?sslmode=verify-full&sslaccept=strict"
+```
+
+With Prisma ORM 7, this connection string is read by your `prisma.config.ts` file for Prisma CLI commands, as the `url` property is no longer supported in the `datasource` block of your `schema.prisma` file. Pass the same connection string to the driver adapter when you create Prisma Client:
+
+```ts
+import { PrismaPg } from "@prisma/adapter-pg";
+import { PrismaClient } from "./generated/prisma/client";
+
+const adapter = new PrismaPg({ connectionString: process.env.DATABASE_URL });
+const prisma = new PrismaClient({ adapter });
 ```
 
 ### Go/pq

@@ -64,6 +64,10 @@ export const billingMenu = {
           label: 'Redeem a voucher',
           slug: 'redeem-voucher-code',
         },
+        {
+          label: 'Retrieve monthly consumption',
+          slug: 'retrieve-monthly-consumption',
+        },        
       ],
       label: 'Billing management',
       slug: 'billing-management',
@@ -77,10 +81,6 @@ export const billingMenu = {
         {
           label: 'Use billing alerts',
           slug: 'use-billing-alerts',
-        },
-        {
-          label: 'Retrieve monthly consumption',
-          slug: 'retrieve-monthly-consumption',
         },
         {
           label: 'Retrieve FinOps data',

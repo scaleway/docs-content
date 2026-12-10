@@ -47,8 +47,8 @@ export const annotationsMenu = {
           slug: 'https://www.scaleway.com/en/developers/api/annotations/',
         },
       ],
-      label: 'API/CLI',
-      slug: 'api-cli',
+      label: 'API',
+      slug: 'api',
     },
     {
       items: [
@@ -61,8 +61,8 @@ export const annotationsMenu = {
           slug: 'technical-rules-limits',
         },
       ],
-      label: 'Additional content',
-      slug: 'reference-content',
+      label: 'Technical reference',
+      slug: 'technical-reference',
     },
     {
       label: 'FAQ',

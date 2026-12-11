@@ -1,0 +1,203 @@
+---
+title: Bind and detach annotations
+description: Bind and detach key-value metadata with Scaleway Annotations to manage resource lifecycles, simplify filtering, and improve cloud governance.
+dates:
+  validation: 2026-12-07
+  posted: 2026-12-17
+---
+import Requirements from '@macros/iam/requirements.mdx'
+
+
+Learn how to bind and detach [annotations](/annotations/concepts/glossary/#annotation).
+
+<Requirements />
+
+- A Scaleway account logged into the [console](https://console.scaleway.com)
+- [Owner](/iam/concepts/#owner) status or [IAM permissions](/iam/concepts/#permission) allowing you to perform actions in the intended Organization
+- One of the following [Annotations permission sets](/annotations/setup-lifecycle/configure-annotations-permissions/):
+  - `AnnotationsFullAccess`: Gives you full access to keys, values, and bindings
+  - `AnnotationsBindingManager`: Allows you to create/delete bindings
+- [Created one or more annotation key-value pairs](/annotations/setup-lifecycle/create-manage-annotations/#create-an-annotation-key-value-pair) 
+
+## Bind an annotation to a resource
+
+You can bind an annotation to a resource in the following ways:
+
+- using the console, via the **Overview** or **Settings** page of the resource
+- using the [Annotations API](https://www.scaleway.com/en/developers/api/annotations)
+
+### Using the console
+
+To bind an annotation to a resource from the **Overview** or **Settings** page of the resource:
+
+1. In the [console](https://console.scaleway.com/), navigate to your chosen resource (e.g., an IAM policy, a secret in Secret Manager).
+
+2. Find the **Annotations** section on the **Overview** or **Settings** page. 
+
+3. Use the dropdown to select the key, then the value. 
+
+4. Click the **Check mark** icon. 
+
+        The key-value pair is now attached to your resource.
+
+### Using the Annotations API
+
+To bind an annotation to a resource using the [Annotations API](https://www.scaleway.com/en/developers/api/annotations):
+
+1. Export your API secret key and Organization ID. Remember to replace the placeholders with your actual values.
+
+    ```bash
+    export SCW_SECRET_KEY="<YOUR_SCW_SECRET_KEY>"
+    export SCW_ORGANIZATION_ID="<YOUR_ORGANIZATION_ID>"
+    ```
+
+2. Retrieve the Scaleway Resource Name (SRN) of your resource, using either of the following "list resources" API call: 
+
+    - `GET https://api.scaleway.com/<PRODUCT>/<VERSION>/RESOURCES/<RESOURCE_ID>`
+    - `GET https://api.scaleway.com/<PRODUCT>/<VERSION>/<LOCALITY_TYPE>/<LOCALITY>/RESOURCES/<RESOURCE_ID>`
+
+    For example, let's suppose that you want to obtain the SRN of a Kubernetes cluster:
+
+    ```bash
+    curl -X GET \
+    -H "X-Auth-Token: $SCW_SECRET_KEY" \
+    "https://api.scaleway.com/k8s/v1/regions/{REGION}/clusters"   
+    ```
+
+    The response returns an array of your resources in the region/zone you specified in the request (in this example, it would be an array of Kubernetes clusters in a given region). Copy and save the `"srn"` of the resource that you want to bind the annotation to.
+
+3. Retrieve the identifier of the value that you want to attach to your resource: 
+
+    ```bash
+    curl -X GET \
+    -H "X-Auth-Token: $SCW_SECRET_KEY" \
+    "https://api.scaleway.com/annotations/v1/values?organization_id=$SCW_ORGANIZATION_ID"
+    ```
+    The response returns an array of values. Copy and save the `"id"` of the value that you want to attach to your resource.
+
+    ```bash
+    {
+        "values": [
+            {
+            "id": "01a22393-2967-7040-8979-093ea4e55c8d",
+            "srn": "srn://annotations.scw.eu/values/01a22393-2967-7040-8979-093ea4e55c8d",
+            "key_id": "01a1c593-2092-7a61-98d5-f5ee80fad4a9",
+            "name": "staging",
+            "description": "",
+            "created_at": "2026-11-18T14:11:16.763990Z",
+            "updated_at": "2026-11-18T14:11:16.763990Z"
+            },
+            {
+            "id": "01a22393-0352-7d87-bec2-c28377b21edc",
+            "srn": "srn://annotations.scw.eu/values/01a22393-0352-7d87-bec2-c28377b21edc",
+            "key_id": "01a1c593-2092-7a61-98d5-f5ee80fad4a9",
+            "name": "production",
+            "description": "",
+            "created_at": "2026-11-16T14:43:07.016982Z",
+            "updated_at": "2026-11-16T14:43:07.016982Z"
+            }
+        ],
+        "total_count": 2
+    }
+    ```
+
+    Where:
+
+    `id`
+    : The identifier of the value.
+
+    `srn`
+    : The SRN of the value.
+
+    `key_id`
+    : The identifier of the key that the value is associated with.
+
+    `name`
+    : The name of the value.
+
+    `description`
+    : The description of the value.
+
+    `created_at`
+    : The date and time when the value was created.
+
+    `updated_at`
+    : The date and time when the value was last updated.  
+
+4. Bind the key-value pair to your selected resource. Remember to replace the placeholders with the actual values that you retrieved in the previous steps:
+
+    ```bash
+    curl -X POST \
+    -H "X-Auth-Token: $SCW_SECRET_KEY" \
+    -H "Content-Type: application/json" \
+    -d '{"target_srn":"<SRN_OF_TARGET_RESOURCE>","value_id":"<ID_OF_VALUE>"}' \
+    "https://api.scaleway.com/annotations/v1/bindings"
+    ```
+
+    The API returns a response similar to the following:
+
+    ```bash
+    {
+        "id": "a1b2c3d4-e5f6-7890-abcd-ef1234567890",
+        "srn": "srn://annotations.scw.eu/bindings/a1b2c3d4-e5f6-7890-abcd-ef1234567890",
+        "target_srn": "srn://k8s.scw.eu/regions/fr-par/clusters/fedcba98-7654-3210-fedc-ba9876543210",
+        "key": {
+            "id": "12345678-90ab-cdef-1234-567890abcdef",
+            "srn": "srn://annotations.scw.eu/keys/12345678-90ab-cdef-1234-567890abcdef",
+            "name": "my-key"
+        },
+         "value": {
+            "id": "abcdef12-3456-7890-abcd-ef1234567890",
+            "srn": "srn://annotations.scw.eu/values/abcdef12-3456-7890-abcd-ef1234567890",
+            "name": "my-value"
+        }
+    }
+    ```
+
+    Where:
+
+    `id`
+    : The identifier of the binding.
+
+    `srn`
+    : The SRN of the binding.
+
+    `target_srn`
+    : The SRN of the resource that you have attached the annotation to.
+
+    `key` object
+    : The identifier, SRN, and name of the annotation key.
+
+    `value` object
+    : The identifier, SRN, and name of the annotation value.
+
+## Detach an annotation from a resource
+
+You can remove the binding between a resource and an annotation in the following ways:
+
+- from the Annotations page 
+- directly from the **Overview** or **Settings** page of the resource
+
+### Using the Annotations page
+
+To detach an annotation from a resource via the Annotations page:
+
+1. In the [console](https://console.scaleway.com/) side menu, go to **Management & Governance** > **Annotations**. The list of your keys appears.
+
+2. Click the key you want to detach from the resource. The overview page of the key opens. 
+
+3. Click the name of the value that you want to detach from the resource. The overview page of the value opens.  
+
+4. Click the <Icon name="unlink" /> **Detach resource** icon next to the resource that you wish to detach from the annotation key-value pair. In the dialog box that appears, click **Detach resource**.
+
+        The binding is now removed between the resource and the annotation.
+
+### Using the Overview page of the resource
+
+To detach an annotation from a resource via the **Overview** or **Settings** page of the resource:
+
+1. In the [console](https://console.scaleway.com/), navigate to your chosen resource (e.g., an IAM policy, a secret in Secret Manager), and select the **Overview** or **Settings** tab.
+
+2. In the **Annotations** section, click the **X** button next to the key-value pair that you want to detach.
+
+        The binding is now removed between the resource and the annotation.

@@ -23,7 +23,7 @@ export const auditTrailMenu = {
           slug: 'configure-audit-trail-permissions',
         },
         {
-          label: 'Use Audit Trail',
+          label: 'View events in Audit Trail',
           slug: 'use-audit-trail',
         },
         {

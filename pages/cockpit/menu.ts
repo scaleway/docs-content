@@ -21,11 +21,19 @@ export const cockpitMenu = {
         {
           label: 'Access Grafana and preconfigured dashboards',
           slug: 'access-grafana-and-managed-dashboards',
+        },       
+        {
+          label: 'Migrate from Cockpit tokens to IAM API keys',
+          slug: 'migrate-tokens-to-iam-api-keys',
         },
+        {
+          label: 'Configure IAM API key for Cockpit operations',
+          slug: 'configure-iam-api-key-for-cockpit-operations',
+        },         
         {
           label: 'Create a Cockpit token',
           slug: 'create-token',
-        },
+        },        
         {
           label: 'Create a custom data source',
           slug: 'create-external-data-sources',

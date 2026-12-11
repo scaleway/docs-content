@@ -53,12 +53,8 @@ export const environmentalFootprintMenu = {
           slug: 'instances-env-footprint',
         },
         {
-          label: 'Block Storage footprint',
-          slug: 'block-storage-env-footprint',
-        },
-        {
-          label: 'Object Storage footprint',
-          slug: 'object-storage-env-footprint',
+          label: 'Storage footprint',
+          slug: 'storage-env-footprint',
         },
         {
           label: 'Load Balancer footprint',

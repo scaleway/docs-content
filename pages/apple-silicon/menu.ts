@@ -105,8 +105,8 @@ export const appleSiliconMenu = {
           slug: 'test-mdm-workflows',
         },
       ],
-      label: 'Use cases',
-      slug: 'use-case',
+      label: 'Practical cases',
+      slug: 'practical-cases',
     },
     {
       items: [

@@ -134,6 +134,10 @@ export const instancesMenu = {
           label: 'Delete an Instance',
           slug: 'delete-instance',
         },
+        {
+          label: 'Configure IAM rights for Dedicated Pools',
+          slug: 'configure-iam-rights-dedicated-pools',
+        },
       ],
       label: 'How to',
       slug: 'how-to',

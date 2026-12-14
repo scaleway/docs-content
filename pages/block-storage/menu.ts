@@ -5,6 +5,24 @@ export const blockStorageMenu = {
       slug: '../block-storage',
     },
     {
+      items: [
+        {
+          label: 'Understanding Block Storage',
+          slug: 'understanding-block-storage',
+        },
+        {
+          label: 'Differences between Block Storage volumes',
+          slug: 'volume-types',
+        },
+        {
+          label: 'Block Storage and Instances bandwidth overview',
+          slug: 'bandwidth-overview',
+        },
+        {
+          label: 'Glossary',
+          slug: 'glossary',
+        },
+      ],
       label: 'Concepts',
       slug: 'concepts',
     },
@@ -13,19 +31,37 @@ export const blockStorageMenu = {
       slug: 'quickstart',
     },
     {
-      label: 'FAQ',
-      slug: 'faq',
-    },
-    {
       items: [
         {
           label: 'Create a volume',
           slug: 'create-a-volume',
         },
         {
-          label: 'Encrypt a volume with Key Manager',
-          slug: 'encrypt-volumes-with-key-manager',
+          label: 'Identify the type of a volume or a snapshot',
+          slug: 'identify-volumes-snapshot-type',
         },
+        {
+          label: 'Increase the volume size',
+          slug: 'increase-block-volume',
+        },
+        {
+          label: 'Increase the volume size via the API',
+          slug: 'increase-volume-size-api',
+        },
+        {
+          label: 'Increase the size of a partition',
+          slug: 'increase-partition-size',
+        },
+        {
+          label: 'Delete a volume',
+          slug: 'delete-a-volume',
+        },
+      ],
+      label: 'Volumes',
+      slug: 'volumes',
+    },
+    {
+      items: [
         {
           label: 'Attach a volume',
           slug: 'attach-a-volume',
@@ -35,44 +71,56 @@ export const blockStorageMenu = {
           slug: 'mount-a-volume',
         },
         {
-          label: 'Host healthcare data (HDS)',
-          slug: 'host-healthcare-data',
-        },
-        {
-          label: 'Increase the volume size',
-          slug: 'increase-block-volume',
-        },
-        {
-          label: 'Create a snapshot of a Block Storage volume',
-          slug: 'create-a-snapshot',
-        },
-        {
-          label: 'Create a Block Storage volume from a snapshot',
-          slug: 'create-volume-from-snapshot',
-        },
-        {
-          label: 'Identify the type of a volume or a snapshot',
-          slug: 'identify-volumes-snapshot-type',
-        },
-        {
-          label: 'Detach a volume',
-          slug: 'detach-a-volume',
+          label: 'Transfer local data to a volume',
+          slug: 'transfer-local-data-to-volume',
         },
         {
           label: 'Unmount a volume',
           slug: 'unmount-a-volume',
         },
         {
+          label: 'Detach a volume',
+          slug: 'detach-a-volume',
+        },
+      ],
+      label: 'Instance attachment',
+      slug: 'instance-attachment',
+    },
+    {
+      items: [
+        {
+          label: 'Create a snapshot',
+          slug: 'create-a-snapshot',
+        },
+        {
+          label: 'Create a volume from a snapshot',
+          slug: 'create-volume-from-snapshot',
+        },
+        {
           label: 'Delete a snapshot',
           slug: 'delete-a-snapshot',
         },
+      ],
+      label: 'Snapshots',
+      slug: 'snapshots',
+    },
+    {
+      items: [
         {
-          label: 'Delete a volume',
-          slug: 'delete-a-volume',
+          label: 'Encrypt a volume with Key Manager',
+          slug: 'encrypt-volume',
+        },
+        {
+          label: 'Host healthcare data (HDS)',
+          slug: 'host-healthcare-data',
+        },
+        {
+          label: 'Storage shared responsibility model',
+          slug: 'shared-responsibility-model',
         },
       ],
-      label: 'How to',
-      slug: 'how-to',
+      label: 'Security and compliance',
+      slug: 'security-compliance',
     },
     {
       items: [
@@ -84,39 +132,17 @@ export const blockStorageMenu = {
           label: 'Using Block Storage with the Scaleway CLI',
           slug: 'use-block-storage-cli',
         },
-        {
-          label: 'Increasing the size of a partition',
-          slug: 'increasing-partition-size',
-        },
-        {
-          label: 'Increasing volume size via the API',
-          slug: 'increasing-volume-size',
-        },
-        {
-          label: 'Encrypting volumes with Key Manager via the API',
-          slug: 'encrypt-volumes-with-key-manager',
-        },
       ],
-      label: 'API/CLI',
+      label: 'API and CLI',
       slug: 'api-cli',
     },
     {
-      items: [
-        {
-          label: 'Storage shared responsibility model',
-          slug: 'storage-shared-responsibility-model',
-        },
-        {
-          label: 'Differences between Block Storage volumes',
-          slug: 'differences-between-5kiops-volumes',
-        },
-        {
-          label: 'Block Storage and Instances bandwidth overview',
-          slug: 'block-instances-bandwidth-overview',
-        },
-      ],
-      label: 'Additional Content',
-      slug: 'reference-content',
+      label: 'Troubleshooting',
+      slug: 'troubleshooting',
+    },
+    {
+      label: 'FAQ',
+      slug: 'faq',
     },
   ],
   label: 'Block Storage',

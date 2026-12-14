@@ -165,8 +165,8 @@ export const serverlessContainersMenu = {
           slug: 'cron-schedules',
         },
       ],
-      label: 'Scaling and eventing',
-      slug: 'scaling-and-eventing',
+      label: 'Scaling and triggers',
+      slug: 'scaling-and-triggers',
     },
     {
       items: [

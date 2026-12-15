@@ -1,0 +1,84 @@
+---
+title: Workflow run verbose mode
+description: Learn how verbose mode records the resolved input of each task run in Scaleway Data Orchestrator, and how to read it.
+tags: data-orchestrator workflow run verbose troubleshooting debug
+dates:
+  validation: 2026-12-14
+  posted: 2026-12-14
+draftedBy: opencode deepseek-v4.1-flash
+---
+
+By default, a workflow run does not record the input its tasks receive. When a run fails, you can see the status and the error of each task run, but not the data a task received once its runtime expressions were evaluated. Verbose mode records the resolved input of every task run of a run, which helps you identify an unexpected task argument or a runtime expression that evaluates to an unexpected value.
+
+<Message type="important">
+  Verbose mode records the input and the runtime expression variables of every task run. Only the values of the `$secrets` variable are redacted. Only enable verbose mode for runs that you need to debug, and delete the run when it is not required anymore.
+</Message>
+
+## Enable verbose mode
+
+Verbose mode is set for a single run, when the run starts. Set the `verbose` property to `true` in the `StartWorkflowDefinition` API call.
+
+```json
+{
+  "workflow_definition_id": "00000000-0000-0000-0000-000000000000",
+  "verbose": true
+}
+```
+
+The `verbose` property of the workflow run, returned by the `GetWorkflowRun` and `ListWorkflowRuns` API calls, indicates whether a run was started in verbose mode.
+
+A run keeps the mode it was started with: pausing, resuming, or terminating a run does not change it. A run that is not started with `verbose` set to `true`, such as a run triggered by a cron schedule, does not record task inputs.
+
+## Recorded task input
+
+In a verbose run, each task run records its resolved input in the `input` property. This property is a JSON object with the following properties.
+
+| Property | Description                                                                                                                                                     |
+| :------- | :-------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `input`  | The input the task received, after the evaluation of its runtime expressions, such as the expressions used in the `with` property.                             |
+| `vars`   | The runtime expression variables available to the task when its input was evaluated.                                                                            |
+
+The `vars` object contains the variables listed in the [Runtime Expression Variables](/data-orchestrator/reference-content/dsl-reference/#runtime-expression-variables) reference, such as `$input`, `$context`, `$task`, and `$workflow`, the local variables of the enclosing scope, such as `$item` and `$index`, and the `$secrets` variable.
+
+The values of the `$secrets` variable are replaced with `******`. The names and the structure of the secrets are kept, so you can check which secret was available to a task without exposing its value.
+
+```json
+{
+  "input": {
+    "id": "2b1d3ea3-170a-4b35-bad5-42167eb3728e",
+    "region": "fr-par"
+  },
+  "vars": {
+    "$input": {
+      "bucket": "my-bucket"
+    },
+    "$task": {
+      "reference": "/do/cleanData"
+    },
+    "$secrets": {
+      "SCW_SECRET_KEY": "******"
+    },
+    "$item": "item1"
+  }
+}
+```
+
+<Message type="note">
+  The recorded input is excluded from Audit Trail events.
+</Message>
+
+## Read the recorded input
+
+The task runs of a workflow run, returned in `task_runs` by the `GetWorkflowRun` and `ListWorkflowRuns` API calls, expose the recorded input in the `input` property of each task run. This property is only set for the task runs of a run started in verbose mode.
+
+## Limitations
+
+- The redaction only applies to the `$secrets` variable. When a task uses a secret in a property such as `with`, the resolved input recorded for the task run contains the value of the secret.
+- The input of a task run is recorded when the task starts. When the input exceeds 900 KiB, it is not recorded, and the `input` property of the task run is not set.
+- Each iteration of a loop and each attempt of a retry is a separate task run, with its own recorded input.
+
+## Related pages
+
+- [Monitor a workflow](/data-orchestrator/how-to/monitor-workflow/)
+- [Use secrets from Secret Manager](/data-orchestrator/reference-content/use-secrets/)
+- [Runtime Expression Variables](/data-orchestrator/reference-content/dsl-reference/#runtime-expression-variables)

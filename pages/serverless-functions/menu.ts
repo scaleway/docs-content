@@ -15,7 +15,7 @@ export const serverlessFunctionsMenu = {
           slug: 'functions-use-cases',
         },
         {
-          label: 'Differences between Jobs, Functions and Containers',
+          label: 'Differences between Jobs, Functions, and Containers',
           slug: 'difference-jobs-functions-containers',
         },
         {

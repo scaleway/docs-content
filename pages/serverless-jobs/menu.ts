@@ -11,7 +11,7 @@ export const serverlessJobsMenu = {
           slug: 'understanding-serverless-jobs',
         },
         {
-          label: 'Differences between Jobs, Functions and Containers',
+          label: 'Differences between Jobs, Functions, and Containers',
           slug: 'difference-jobs-functions-containers',
         },
         {

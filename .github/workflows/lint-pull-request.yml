@@ -1,0 +1,72 @@
+# Check the MDX files of a pull request with Vale and rumdl.
+# To start it, go to Actions > Lint pull request > Run workflow, and enter the pull request number.
+# Results are in the logs of the run. They are informational and never block a merge.
+name: Lint pull request
+run-name: "Lint PR #${{ inputs.pr }}"
+
+on:
+  workflow_dispatch:
+    inputs:
+      pr:
+        description: Pull request number
+        type: number
+        required: true
+
+permissions:
+  contents: read
+  pull-requests: read
+
+jobs:
+  lint:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    defaults:
+      run:
+        shell: bash
+    env:
+      PR: ${{ inputs.pr }}
+    steps:
+      - name: Check that the user is a maintainer
+        env:
+          GH_TOKEN: ${{ github.token }}
+          ACTOR: ${{ github.actor }}
+        run: |
+          role=$(gh api "repos/$GITHUB_REPOSITORY/collaborators/$ACTOR/permission" --jq .role_name)
+          [[ "$role" == "maintain" || "$role" == "admin" ]]
+
+      # Linter configurations come from this repository, never from the pull request.
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Copy the MDX files changed by the pull request
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh api --paginate "repos/$GITHUB_REPOSITORY/pulls/$PR/files?per_page=100" \
+            --jq '.[] | select(.status != "removed") | .filename | select(test("^(pages|macros|tutorials)/.+\\.mdx$"))' > "$RUNNER_TEMP/files.txt"
+          git fetch --quiet --depth=1 origin "refs/pull/$PR/head"
+          while IFS= read -r file; do
+            mkdir -p "$(dirname "$file")"
+            git show "FETCH_HEAD:$file" > "$file"
+          done < "$RUNNER_TEMP/files.txt"
+
+      - name: Install Vale and rumdl
+        run: |
+          cd "$RUNNER_TEMP"
+          curl -fsSL -o vale.tar.gz https://github.com/vale-cli/vale/releases/download/v3.23.0/vale_3.23.0_Linux_64-bit.tar.gz
+          curl -fsSL -o rumdl.tar.gz https://github.com/rvben/rumdl/releases/download/v0.3.10/rumdl-v0.3.10-x86_64-unknown-linux-gnu.tar.gz
+          sha256sum --check --strict <<'EOF'
+          cc35445a45186b8f0b01e11c01359694cf941e72cf6ab0fc44774f0e54c9d5fc  vale.tar.gz
+          21d03418add1dee37337fab0efd956db6797454c28626978d104219b946616fd  rumdl.tar.gz
+          EOF
+          mkdir bin
+          tar -xzf vale.tar.gz -C bin
+          tar -xzf rumdl.tar.gz -C bin
+          echo "$RUNNER_TEMP/bin" >> "$GITHUB_PATH"
+
+      - name: Vale
+        run: xargs -r -d '\n' vale --config=.vale.ini --no-exit < "$RUNNER_TEMP/files.txt"
+
+      - name: rumdl
+        run: xargs -r -d '\n' rumdl check --config .rumdl.toml --no-cache --fail-on never < "$RUNNER_TEMP/files.txt"

@@ -1,0 +1,45 @@
+# Flagged by the accessibility scan (pa11y H42.2).
+# A script is needed because the raw scope includes code blocks, where '#' is a comment.
+extends: script
+message: "Add text to the empty heading, or remove it."
+link: https://www.scaleway.com/en/docs/guidelines/#headings
+level: error
+scope: raw
+script: |
+  text := import("text")
+
+  // Blank out fenced code blocks, and keep the length so that positions stay correct.
+  fence := ""
+  lines := []
+  for line in text.split(scope, "\n") {
+    hide := fence != ""
+    if fence == "" {
+      open := text.re_find("^[ \\t>]*(?:(?:[-*+]|\\d+[.)])[ \\t]+)*(`{3,}|~{3,})[^`]*$", line, 1)
+      if open {
+        fence = open[0][1].text
+        hide = true
+      }
+    } else {
+      mark := text.trim_space(line)
+      if text.has_prefix(mark, fence) && text.trim(mark, fence[0:1]) == "" {
+        fence = ""
+      }
+    }
+    lines = append(lines, hide ? text.repeat(" ", len(line)) : line)
+  }
+  body := text.join(lines, "\n")
+
+  // The first alternatives consume inline code and comments, which are then skipped.
+  pattern := "(?m)`[^`\\n]+`|\\{/\\*(?s:.*?)\\*/\\}"
+  pattern += "|^[ \\t]*#{1,6}(?:[ \\t]+#+)?[ \\t]*$"
+  pattern += "|(?i:<h[1-6](?:\\s[^>]*)?(?:/>|>(?:\\s|&nbsp;)*</h[1-6]\\s*>))"
+
+  matches := []
+  found := text.re_find(pattern, body, -1)
+  if found {
+    for m in found {
+      if !text.has_prefix(m[0].text, "`") && !text.has_prefix(m[0].text, "{") {
+        matches = append(matches, {begin: m[0].begin, end: m[0].end})
+      }
+    }
+  }

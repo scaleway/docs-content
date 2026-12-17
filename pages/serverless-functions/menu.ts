@@ -186,7 +186,7 @@ export const serverlessFunctionsMenu = {
     {
       items: [
         {
-          label: 'Data privacy',
+          label: 'Data privacy policy',
           slug: 'data-privacy',
         },
       ],

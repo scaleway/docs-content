@@ -5,6 +5,24 @@ export const fileStorageMenu = {
       slug: '../file-storage',
     },
     {
+      items: [
+        {
+          label: 'Understanding File Storage',
+          slug: 'understanding-file-storage',
+        },
+        {
+          label: 'Performance scaling',
+          slug: 'performance-scaling',
+        },
+        {
+          label: 'File Storage and Instances selection',
+          slug: 'instance-selection',
+        },
+        {
+          label: 'Glossary',
+          slug: 'glossary',
+        },
+      ],
       label: 'Concepts',
       slug: 'concepts',
     },
@@ -13,15 +31,25 @@ export const fileStorageMenu = {
       slug: 'quickstart',
     },
     {
-      label: 'FAQ',
-      slug: 'faq',
-    },
-    {
       items: [
         {
           label: 'Create a file system',
           slug: 'create-file-system',
         },
+        {
+          label: 'Resize a file system',
+          slug: 'resize-file-system',
+        },
+        {
+          label: 'Manage and delete a file system',
+          slug: 'manage-delete-file-system',
+        },
+      ],
+      label: 'File systems',
+      slug: 'file-systems',
+    },
+    {
+      items: [
         {
           label: 'Attach a file system',
           slug: 'attach-file-system',
@@ -29,14 +57,6 @@ export const fileStorageMenu = {
         {
           label: 'Mount a file system to an Instance',
           slug: 'mount-file-system',
-        },
-        {
-          label: 'Manage and delete a file system',
-          slug: 'manage-delete-file-system',
-        },
-        {
-          label: 'Resize a file system',
-          slug: 'resize-file-system',
         },
         {
           label: 'Unmount a file system from an Instance',
@@ -47,36 +67,48 @@ export const fileStorageMenu = {
           slug: 'detach-file-system',
         },
       ],
-      label: 'How to',
-      slug: 'how-to',
+      label: 'Instance attachment',
+      slug: 'instance-attachment',
     },
     {
       items: [
         {
-          label: 'Using File Storage with the Scaleway CLI',
-          slug: 'use-file-storage-cli',
+          label: 'Create a snapshot',
+          slug: 'create-a-snapshot',
+        },
+        {
+          label: 'Manage and delete a snapshot',
+          slug: 'manage-delete-snapshot',
+        },
+        {
+          label: 'Create a file system from a snapshot',
+          slug: 'create-file-system-from-snapshot',
         },
         {
           label: 'Managing snapshots using the Scaleway API',
           slug: 'manage-snapshots-api',
         },
       ],
-      label: 'API/CLI',
-      slug: 'api-cli',
+      label: 'Snapshots',
+      slug: 'snapshots',
     },
     {
       items: [
         {
-          label: 'File Storage and Instances selection',
-          slug: 'file-system-instance-selection',
+          label: 'File Storage API Reference',
+          slug: 'https://www.scaleway.com/en/developers/api/file-storage',
         },
         {
-          label: 'Performance scaling',
-          slug: 'performance-scaling',
+          label: 'Using File Storage with the Scaleway CLI',
+          slug: 'use-file-storage-cli',
         },
       ],
-      label: 'Additional content',
-      slug: 'reference-content',
+      label: 'API and CLI',
+      slug: 'api-cli',
+    },
+    {
+      label: 'FAQ',
+      slug: 'faq',
     },
   ],
   label: 'File Storage',

@@ -79,6 +79,10 @@ export const topicsAndEventsMenu = {
           slug: 'verifying-webhooks',
         },
         {
+          label: 'Unconfirmed subscriptions',
+          slug: 'unconfirmed-subscriptions',
+        },
+        {
           label: 'Limitations',
           slug: 'limitations',
         },

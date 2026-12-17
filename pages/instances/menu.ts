@@ -47,8 +47,12 @@ export const instancesMenu = {
           slug: 'connect-to-instance',
         },
         {
-          label: 'Use flexible IPs',
+          label: 'Use public IPs',
           slug: 'use-flexips',
+        },
+        {
+          label: 'Migrate flexible IPs to IPAM',
+          slug: 'migrate-ipam',
         },
         {
           label: 'Migrate Local Storage volumes to Block Storage',
@@ -129,6 +133,10 @@ export const instancesMenu = {
         {
           label: 'Delete an Instance',
           slug: 'delete-instance',
+        },
+        {
+          label: 'Configure IAM rights for Dedicated Pools',
+          slug: 'configure-iam-rights-dedicated-pools',
         },
       ],
       label: 'How to',
@@ -245,6 +253,10 @@ export const instancesMenu = {
         {
           label: 'Understanding automatic network hot-reconfiguration',
           slug: 'understanding-automatic-network-hot-reconfiguration',
+        },
+        {
+          label: 'Understanding Scaleway guest packages',
+          slug: 'understanding-scaleway-guest-packages',
         },
         {
           label: 'Understanding security groups for Private Network interfaces',

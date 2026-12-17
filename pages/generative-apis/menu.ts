@@ -130,6 +130,10 @@ export const generativeApisMenu = {
           label: 'LiteLLM',
           slug: 'integrate-with-litellm',
         },
+        {
+          label: 'Dify',
+          slug: 'integrate-with-dify',
+        },
       ],
       label: 'Integrations',
       slug: 'integrations',

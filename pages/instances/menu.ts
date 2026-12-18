@@ -27,8 +27,8 @@ export const instancesMenu = {
           slug: 'create-manage-instance-templates',
         },
         {
-          label: 'Create and manage Instance groups',
-          slug: 'create-manage-instance-groups',
+          label: 'Create and manage Autoscaling groups',
+          slug: 'create-manage-autoscaling-groups',
         },
         {
           label: 'Tag Instances hosting healthcare data (HDS)',
@@ -65,10 +65,6 @@ export const instancesMenu = {
         {
           label: 'Use Private Networks',
           slug: 'use-private-networks',
-        },
-        {
-          label: 'Use Private Network interfaces',
-          slug: 'use-private-network-interfaces',
         },
         {
           label: 'Configure reverse DNS',

@@ -1860,6 +1860,18 @@ do:
               count: 5
 ```
 
+**Behavior**
+
+- The tasks of `try` run sequentially, like a `do` block. Each attempt restarts from the first task of `try`.
+- When all the tasks succeed, the output of the try task is the output of the last task, and `catch` is ignored.
+- When a task fails, the runtime evaluates the retry policy of `catch`, if any. Only the errors handled by the catch block are retried.
+- When no retry is possible or allowed, the catch block runs: it builds the catch output, applies the `errors.with` filter, evaluates `when` and `exceptWhen`, runs `do` if set, then applies `then` on the error path.
+- When the error filter or the conditions do not match, the original error propagates and the workflow fails, unless an enclosing try task catches it.
+
+<Message type="note">
+  Each attempt of a retried try task re-runs the whole `try` block. The calls, jobs, and containers executed inside a retried `try` block must be idempotent.
+</Message>
+
 #### Catch
 
 Defines the configuration of a catch clause, which a concept used to catch errors.
@@ -1875,6 +1887,14 @@ Defines the configuration of a catch clause, which a concept used to catch error
 | `retry`            | string<br />[retryPolicy](#retry) | no       | The [retry policy](#retry) to use, if any, when catching [errors](#error).<br />If a `string`, must be the name of a [retry policy](#retry) defined in the [reusable components](#use) of the workflow.                                                    |
 | `do`               | map[string,&nbsp;[task](#task)]   | no       | The definition of the task(s) to run when catching an error.                                                                                                                                                                                               |
 | `then`             | [flowDirective](#flow-directive)  | no       | The [flow directive](#flow-directive) to execute for the error path after the error has been caught (and after executing any `do` tasks, if set). This determines the next transition for the catch path (overriding the try task normal completion flow). |
+
+`catch` is required but can be empty (`catch: {}`), in which case every error is caught.
+
+The catch output is the task input object, plus the caught error stored under the name set by `as` (default `error`). When `do` is set, this object is the input of the `do` tasks, and their output becomes the output of the try task. When `do` is not set, the catch output itself becomes the output of the try task. A scalar task input produces a runtime error instead of a catch output.
+
+The `errors.with` filter matches when every field it declares matches the error. An empty filter (`with: {}`) matches every structured error. An error that is not a structured error is handled only when no static filter is set, or by an enclosing try task.
+
+Read the [Error](#error), [Retry](#retry), and [Flow Directive](#flow-directive) sections for more information.
 
 ### Wait
 
@@ -2136,34 +2156,70 @@ Standard error types serve the purpose of categorizing errors consistently acros
 
 The Retry is used to define the strategy for retrying a failed task when an error is encountered during execution. This policy provides developers with control over how and when to retry failed tasks, enabling robust error handling and fault tolerance within workflows.
 
-<Message type="note">
-  Only the `delay`, `limit.attempt.count`, and `limit.duration` properties are taken into account in the current version. The `when`, `exceptWhen`, `backoff`, `jitter`, and `limit.attempt.duration` properties are not enforced: retries always run at a fixed `delay`, if any, and the number of retry attempts is capped at 10. A retry policy must include a `limit` (with `attempt.count` and/or `duration`), and referencing a reusable retry policy by name (the `string` form of `retry`) is not taken into account.
-</Message>
+A retry policy is declared in the [catch](#catch) block of a [try](#try) task, either inline, or as the name of a policy declared in the [reusable components](#use) of the workflow.
+
+Only the errors that the catch block handles are retried. An error that does not match `errors.with`, `when`, or `exceptWhen` of the catch block is not retried, even when the retry policy allows it.
 
 **Properties**
 
 | Property name |         Type          | Required |                                               Description                                               |
 | ------------------ | :-------------------- | :------- | ------------------------------------------------------------------------------------------------------- |
-| `when`             | string                | no       | A a runtime expression used to determine whether to retry running the task, in a given context.         |
-| `exceptWhen`       | string                | no       | A runtime expression used to determine whether to retry running the task, in a given context.           |
-| `delay`            | [duration](#duration) | no       | The duration, if any, to wait between retry attempts.                                                   |
-| `limit`            | [retry](#retry-limit) | no       | The limits, if any, to impose to the retry policy.                                                      |
-| `backoff`          | [backoff](#backoff)   | no       | The backoff strategy to use, if any.                                                                    |
-| `jitter`           | [jitter](#jitter)     | no       | The parameters, if any, that control the randomness or variability of the delay between retry attempts. |
+| `when`             | string                | no       | A runtime expression, evaluated against the catch output, that determines whether to retry running the task. |
+| `exceptWhen`       | string                | no       | A runtime expression, evaluated against the catch output, that determines whether to skip the retry.    |
+| `delay`            | [duration](#duration) | no       | The duration to wait before the first retry. Defaults to `0`.                                           |
+| `limit`            | [retry](#retry-limit) | yes      | The limits to impose to the retry policy.                                                               |
+| `backoff`          | [backoff](#backoff)   | no       | The backoff strategy used to compute the delay before each retry.                                       |
+| `jitter`           | [jitter](#jitter)     | no       | The additional random duration added to the delay before each retry.                                    |
+
+**Example**
+
+A retry policy can be declared in the [reusable components](#use) of the workflow, and referenced by name in a `catch` block.
+
+```yaml
+use:
+  retries:
+    cautious:
+      delay: PT5S
+      backoff:
+        linear: {}
+      limit:
+        attempt:
+          count: 3
+        duration: PT2M
+do:
+  - trySomething:
+      try:
+        - callJob:
+            call: serverless_job
+            with:
+              id: "<SERVERLESS_JOB_ID>"
+              region: "<REGION>"
+      catch:
+        retry: cautious
+```
 
 ### Retry Limit
 
-The definition of a retry policy.
+The definition of the limits of a retry policy. A retry policy must define `limit.attempt`: a workflow that sets a retry policy without it is rejected.
 
 | Property&nbsp;name |         Type          | Required |                            Description                            |
 | ------------------ | :-------------------- | :------- | ----------------------------------------------------------------- |
-| `attempt.count`    | integer               | no       | The maximum attempts count.                                       |
-| `attempt.duration` | [duration](#duration) | no       | The duration limit, if any, for all retry attempts.               |
-| `duration`         | [duration](#duration) | no       | The maximum duration, if any, during which to retry a given task. |
+| `attempt`          | object                | yes      | The limits of a retry attempt.                                    |
+| `attempt.count`    | integer               | no       | The number of retries after the initial attempt, between `0` and `10`. The `try` block runs at most `count + 1` times. Defaults to `0`, which means that the catch block applies right after the first failure. |
+| `attempt.duration` | [duration](#duration) | no       | The maximum duration of each attempt, including the first one. When an attempt exceeds it, the runtime cancels the attempt and the attempt fails with a [timeout error](#standard-error-types) (status `408`), which can then be caught or retried like any other error. |
+| `duration`         | [duration](#duration) | no       | The maximum total duration during which retries are allowed. The window starts before the first attempt and includes it: once the duration is reached, no new attempt starts. `attempt.count` and `duration` can be combined: the first limit reached stops the retries. |
 
 ### Backoff
 
-The definition of a retry backoff strategy.
+The definition of a retry backoff strategy. Let `n` be the retry number (`1` for the first retry after the initial attempt) and `d` the configured `delay`.
+
+| Strategy               | Wait before retry `n` |
+| :--------------------- | :-------------------- |
+| no backoff, `constant` | `d`                   |
+| `linear`               | `d × n`               |
+| `exponential`          | `d × 2^(n−1)`         |
+
+Set only one strategy. When several strategies are set, `linear` takes precedence over `exponential`, which takes precedence over `constant`. The content of the strategy object is not used by the runtime.
 
 | Property&nbsp;name |  Type  | Required |                                                            Description                                                             |
 | ------------------ | :----- | :------- | ---------------------------------------------------------------------------------------------------------------------------------- |
@@ -2175,9 +2231,11 @@ The definition of a retry backoff strategy.
 
 Represents the definition of the parameters that control the randomness or variability of a delay, typically between retry attempts.
 
+Jitter is an additional random duration, between `from` and `to`, added to the delay computed from the backoff strategy. The runtime records the random draw, so the same delay is used when the workflow is replayed. With a `delay` of `PT1S` and an exponential backoff, the waits are `1s + jitter`, `2s + jitter`, `4s + jitter`, and so on.
+
 | Property&nbsp;name |         Type          | Required |                Description                |
 | ------------------ | :-------------------- | :------- | ----------------------------------------- |
-| `from`             | [duration](#duration) | yes      | The minimum duration of the jitter range. |
+| `from`             | [duration](#duration) | yes      | The minimum duration of the jitter range. Must be less than or equal to `to`. |
 | `to`               | [duration](#duration) | yes      | The maximum duration of the jitter range. |
 
 ## Input

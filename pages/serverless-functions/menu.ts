@@ -184,6 +184,16 @@ export const serverlessFunctionsMenu = {
       slug: 'monitoring',
     },
     {
+      items: [
+        {
+          label: 'Data privacy policy',
+          slug: 'data-privacy',
+        },
+      ],
+      label: 'Service definition',
+      slug: 'service-definition',
+    },
+    {
       label: 'FAQ',
       slug: 'faq',
     },

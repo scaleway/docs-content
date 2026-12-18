@@ -53,7 +53,7 @@ export const dataOrchestratorMenu = {
           slug: 'injected-environment-variables',
         },
         {
-          label: 'Workflow run verbose mode',
+          label: 'Enable verbose mode',
           slug: 'verbose-mode',
         },
         {

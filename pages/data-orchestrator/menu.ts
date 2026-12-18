@@ -53,6 +53,10 @@ export const dataOrchestratorMenu = {
           slug: 'injected-environment-variables',
         },
         {
+          label: 'Enable verbose mode',
+          slug: 'verbose-mode',
+        },
+        {
           label: 'Use secrets from Secret Manager',
           slug: 'use-secrets',
         },

@@ -1869,7 +1869,7 @@ do:
 - When the error filter or the conditions do not match, the original error propagates and the workflow fails, unless an enclosing try task catches it.
 
 <Message type="note">
-  Each attempt of a retried try task re-runs the whole `try` block. The calls, jobs, and containers executed inside a retried `try` block must be idempotent.
+  Each attempt of a retried try task re-runs the whole `try` block. Ensure the calls, jobs, and containers executed inside a retried `try` block are repeatable with the same results.
 </Message>
 
 #### Catch
@@ -2200,38 +2200,35 @@ do:
 
 ### Retry Limit
 
-The definition of the limits of a retry policy. A retry policy must define `limit.attempt`: a workflow that sets a retry policy without it is rejected.
+The definition of the limits of a retry policy. 
+<Message type="important">
+  In Data Orchestrator, a retry policy must define `limit.attempt`. A workflow that sets a retry policy without `limit.attempt` is rejected.
+</Message>
 
 | Property&nbsp;name |         Type          | Required |                            Description                            |
 | ------------------ | :-------------------- | :------- | ----------------------------------------------------------------- |
 | `attempt`          | object                | yes      | The limits of a retry attempt.                                    |
-| `attempt.count`    | integer               | no       | The number of retries after the initial attempt, between `0` and `10`. The `try` block runs at most `count + 1` times. Defaults to `0`, which means that the catch block applies right after the first failure. |
+| `attempt.count`    | integer               | no       | The number of retries after the initial attempt, between `0` and `10`. This count is for retries only; the initial `try` does not count. Defaults to `0`, which means that the catch block applies right after the first failure. You can use `attempt.count` and `duration` together. Retries stop when they hit the first limit. |
 | `attempt.duration` | [duration](#duration) | no       | The maximum duration of each attempt, including the first one. When an attempt exceeds it, the runtime cancels the attempt and the attempt fails with a [timeout error](#standard-error-types) (status `408`), which can then be caught or retried like any other error. |
-| `duration`         | [duration](#duration) | no       | The maximum total duration during which retries are allowed. The window starts before the first attempt and includes it: once the duration is reached, no new attempt starts. `attempt.count` and `duration` can be combined: the first limit reached stops the retries. |
+| `duration`         | [duration](#duration) | no       | The maximum total duration during which retries are allowed. The window starts before the first attempt and includes it: once the duration is reached, no new attempt starts. `attempt.count` and `duration` can be combined: the first limit reached stops the retries. You can use `attempt.count` and `duration` together. Retries stop when they hit the first limit. |
 
 ### Backoff
 
-The definition of a retry backoff strategy. Let `n` be the retry number (`1` for the first retry after the initial attempt) and `d` the configured `delay`.
+The definition of a retry backoff strategy.
+When several strategies are set, `linear` takes precedence over `exponential`, which takes precedence over `constant`. The content of the strategy object is not used by the runtime.
 
-| Strategy               | Wait before retry `n` |
-| :--------------------- | :-------------------- |
-| no backoff, `constant` | `d`                   |
-| `linear`               | `d × n`               |
-| `exponential`          | `d × 2^(n−1)`         |
-
-Set only one strategy. When several strategies are set, `linear` takes precedence over `exponential`, which takes precedence over `constant`. The content of the strategy object is not used by the runtime.
-
-| Property&nbsp;name |  Type  | Required |                                                            Description                                                             |
-| ------------------ | :----- | :------- | ---------------------------------------------------------------------------------------------------------------------------------- |
-| `constant`         | object | no       | The definition of the constant backoff to use, if any.<br />Required if `exponential` and `linear` are not set, otherwise ignored. |
-| `exponential`      | object | no       | The definition of the exponential backoff to use, if any.<br />Required if `constant` and `linear` are not set, otherwise ignored. |
-| `linear`           | object | no       | The definition of the linear backoff to use, if any.<br />Required if `constant` and `exponential` are not set, otherwise ignored. |
+| Property&nbsp;name |  Type  | Required |                            Description                  | Backoff definition where `n` is the retry number |
+| ------------------ | :----- | :------- | ------------------------------------------------------- |:-------------------- |
+| `constant`         | object | no       | No backoff.<br />Required if `exponential` and `linear` are not set. | Wait for: `delay` |
+| `exponential`      | object | no       | See the definition in the next column.<br />Required if `constant` and `linear` are not set. | Wait for: `delay` × 2^(`n`−1)  |
+| `linear`           | object | no       | See the definition in the next column.<br />Required if `constant` and `exponential` are not set. | Wait for: `delay` × `n` |
 
 ### Jitter
 
-Represents the definition of the parameters that control the randomness or variability of a delay, typically between retry attempts.
+The definition of the parameters that control the randomness or variability of a delay, typically between retry attempts.
 
-Jitter is an additional random duration, between `from` and `to`, added to the delay computed from the backoff strategy. The runtime records the random draw, so the same delay is used when the workflow is replayed. With a `delay` of `PT1S` and an exponential backoff, the waits are `1s + jitter`, `2s + jitter`, `4s + jitter`, and so on.
+Jitter is an additional random duration, between `from` and `to`, added to the delay computed from the backoff strategy. The runtime records the random draw, so the same delay is used when the workflow is replayed. 
+For example, with a `delay` of `PT1S` and an `exponential` backoff, the waits are `1s + jitter`, `2s + jitter`, `4s + jitter`, and so on.
 
 | Property&nbsp;name |         Type          | Required |                Description                |
 | ------------------ | :-------------------- | :------- | ----------------------------------------- |

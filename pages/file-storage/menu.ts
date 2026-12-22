@@ -95,8 +95,12 @@ export const fileStorageMenu = {
     {
       items: [
         {
-          label: 'File Storage API Reference',
-          slug: 'https://www.scaleway.com/en/developers/api/file-storage',
+          label: 'Features and limitations',
+          slug: 'features-limitations',
+        },
+        {
+          label: 'File Storage and Instances selection',
+          slug: 'file-system-instance-selection',
         },
         {
           label: 'Using File Storage with the Scaleway CLI',
@@ -109,6 +113,10 @@ export const fileStorageMenu = {
     {
       label: 'FAQ',
       slug: 'faq',
+    },
+    {
+      label: 'Troubleshooting',
+      slug: 'troubleshooting',
     },
   ],
   label: 'File Storage',

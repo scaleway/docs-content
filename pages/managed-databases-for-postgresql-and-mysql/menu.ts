@@ -139,7 +139,7 @@ export const managedDatabasesForPostgresqlAndMysqlMenu = {
           slug: 'setting-up-encryption-at-rest',
         },
         {
-          label: 'Setting up and using the pgaudit extension',
+          label: 'Set up and use the pgaudit extension',
           slug: 'pg-audit',
         },
         {

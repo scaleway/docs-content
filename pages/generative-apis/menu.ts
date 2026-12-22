@@ -5,6 +5,16 @@ export const generativeApisMenu = {
       slug: '../generative-apis',
     },
     {
+      items: [
+        {
+          label: 'Understanding Generative APIs',
+          slug: 'understanding-generative-apis',
+        },
+        {
+          label: 'Glossary',
+          slug: 'glossary',
+        },
+      ],
       label: 'Concepts',
       slug: 'concepts',
     },
@@ -13,11 +23,15 @@ export const generativeApisMenu = {
       slug: 'quickstart',
     },
     {
-      label: 'FAQ',
-      slug: 'faq',
-    },
-    {
       items: [
+        {
+          label: 'Supported models',
+          slug: 'supported-models',
+        },
+        {
+          label: 'Model lifecycle',
+          slug: 'model-lifecycle',
+        },
         {
           label: 'Query language models',
           slug: 'query-language-models',
@@ -62,6 +76,66 @@ export const generativeApisMenu = {
           label: 'Use batch processing',
           slug: 'use-batch-processing',
         },
+      ],
+      label: 'Models',
+      slug: 'model-capabilities',
+    },
+    {
+      items: [
+        {
+          label: 'Integrating Generative APIs with popular AI tools',
+          slug: 'integrating-generative-apis-with-popular-tools',
+        },
+        {
+          label: 'VS Code with Continue',
+          slug: 'adding-ai-to-vscode-using-continue',
+        },
+        {
+          label: 'VS Code with GitHub Copilot',
+          slug: 'adding-ai-to-vscode-using-github-copilot',
+        },
+        {
+          label: 'VS Code with IntelliJ IDEA',
+          slug: 'adding-ai-to-intellij-using-continue',
+        },
+        {
+          label: 'Zed IDE',
+          slug: 'adding-ai-to-zed-ide',
+        },
+        {
+          label: 'n8n',
+          slug: 'integrate-with-n8n',
+        },
+        {
+          label: 'Openclaw',
+          slug: 'integrate-with-openclaw',
+        },
+        {
+          label: 'Cursor',
+          slug: 'integrate-with-cursor',
+        },
+        {
+          label: 'OpenCode',
+          slug: 'integrate-with-opencode',
+        },
+        {
+          label: 'Claude Code',
+          slug: 'integrate-with-claude-code',
+        },
+        {
+          label: 'Qwen Code',
+          slug: 'integrate-with-qwen-code',
+        },
+        {
+          label: 'LiteLLM',
+          slug: 'integrate-with-litellm',
+        },
+      ],
+      label: 'Integrations',
+      slug: 'integrations',
+    },
+    {
+      items: [
         {
           label: 'Deploy a model',
           slug: 'create-deployment',
@@ -95,8 +169,8 @@ export const generativeApisMenu = {
           slug: 'delete-deployment',
         },
       ],
-      label: 'How to',
-      slug: 'how-to',
+      label: 'Deployments',
+      slug: 'deployments',
     },
     {
       items: [
@@ -120,28 +194,16 @@ export const generativeApisMenu = {
           label: 'Understanding errors',
           slug: 'understanding-errors',
         },
+        {
+          label: 'OpenAI API compatibility',
+          slug: 'openai-compatibility',
+        },
       ],
       label: 'API/CLI',
       slug: 'api-cli',
     },
     {
       items: [
-        {
-          label: 'Supported models',
-          slug: 'supported-models',
-        },
-        {
-          label: 'Model lifecycle',
-          slug: 'model-lifecycle',
-        },
-        {
-          label: 'OpenAI API compatibility',
-          slug: 'openai-compatibility',
-        },
-        {
-          label: 'Rate limits for Serverless',
-          slug: 'rate-limits',
-        },
         {
           label: 'Data privacy',
           slug: 'data-privacy',
@@ -150,61 +212,27 @@ export const generativeApisMenu = {
           label: 'Security and reliability in Generative APIs',
           slug: 'security-and-reliability',
         },
+      ],
+      label: 'Security',
+      slug: 'security',
+    },
+    {
+      items: [
+        {
+          label: 'Rate limits for Serverless',
+          slug: 'rate-limits',
+        },
         {
           label: 'Understanding Generative APIs costs',
           slug: 'cost-estimator',
         },
-        {
-          label: 'Adding AI to VS Code using Continue',
-          slug: 'adding-ai-to-vscode-using-continue',
-        },
-        {
-          label: 'Adding AI to VS Code using GitHub Copilot',
-          slug: 'adding-ai-to-vscode-using-github-copilot',
-        },
-        {
-          label: 'Adding AI to IntelliJ IDEA using Continue',
-          slug: 'adding-ai-to-intellij-using-continue',
-        },
-        {
-          label: 'Adding AI to the Zed IDE',
-          slug: 'adding-ai-to-zed-ide',
-        },
-        {
-          label: 'Integrating Generative APIs with n8n',
-          slug: 'integrate-with-n8n',
-        },
-        {
-          label: 'Integrating Generative APIs with Openclaw',
-          slug: 'integrate-with-openclaw',
-        },
-        {
-          label: 'Integrating Generative APIs with Cursor',
-          slug: 'integrate-with-cursor',
-        },
-        {
-          label: 'Integrating Generative APIs with OpenCode',
-          slug: 'integrate-with-opencode',
-        },
-        {
-          label: 'Integrating Generative APIs with Claude Code',
-          slug: 'integrate-with-claude-code',
-        },
-        {
-          label: 'Integrating Generative APIs with Qwen Code',
-          slug: 'integrate-with-qwen-code',
-        },
-        {
-          label: 'Integrating Generative APIs with LiteLLM',
-          slug: 'integrate-with-litellm',
-        },
-        {
-          label: 'Integrating Generative APIs with popular AI tools',
-          slug: 'integrating-generative-apis-with-popular-tools',
-        },
       ],
-      label: 'Additional Content',
-      slug: 'reference-content',
+      label: 'Costs and limits',
+      slug: 'costs-and-limits',
+    },
+    {
+      label: 'FAQ',
+      slug: 'faq',
     },
     {
       label: 'Troubleshooting',

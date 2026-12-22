@@ -27,8 +27,8 @@ export const instancesMenu = {
           slug: 'create-manage-instance-templates',
         },
         {
-          label: 'Create and manage Instance groups',
-          slug: 'create-manage-instance-groups',
+          label: 'Create and manage Autoscaling groups',
+          slug: 'create-manage-autoscaling-groups',
         },
         {
           label: 'Tag Instances hosting healthcare data (HDS)',
@@ -39,12 +39,20 @@ export const instancesMenu = {
           slug: 'manage-storage',
         },
         {
+          label: 'Use scratch storage',
+          slug: 'use-scratch-storage',
+        },
+        {
           label: 'Connect to an Instance',
           slug: 'connect-to-instance',
         },
         {
-          label: 'Use flexible IPs',
+          label: 'Use public IPs',
           slug: 'use-flexips',
+        },
+        {
+          label: 'Migrate flexible IPs to IPAM',
+          slug: 'migrate-ipam',
         },
         {
           label: 'Migrate Local Storage volumes to Block Storage',
@@ -59,10 +67,6 @@ export const instancesMenu = {
           slug: 'use-private-networks',
         },
         {
-          label: 'Use Private Network interfaces',
-          slug: 'use-private-network-interfaces',
-        },
-        {
           label: 'Configure reverse DNS',
           slug: 'configure-reverse-dns',
         },
@@ -73,6 +77,10 @@ export const instancesMenu = {
         {
           label: 'Enable OpenSSH server on Windows',
           slug: 'enable-openssh-windows',
+        },
+        {
+          label: 'Reset the RDP password of a Windows Instance',
+          slug: 'reset-rdp-password-windows',
         },
         {
           label: 'Use placement groups',
@@ -122,6 +130,10 @@ export const instancesMenu = {
           label: 'Delete an Instance',
           slug: 'delete-instance',
         },
+        {
+          label: 'Configure IAM rights for Dedicated Pools',
+          slug: 'configure-iam-rights-dedicated-pools',
+        },
       ],
       label: 'How to',
       slug: 'how-to',
@@ -130,7 +142,7 @@ export const instancesMenu = {
       items: [
         {
           label: 'Instances API Reference',
-          slug: 'https://www.scaleway.com/en/developers/api/instances/',
+          slug: 'https://www.scaleway.com/en/developers/api/instances',
         },
         {
           label: 'Scaleway CLI Cheatsheet',
@@ -239,6 +251,10 @@ export const instancesMenu = {
           slug: 'understanding-automatic-network-hot-reconfiguration',
         },
         {
+          label: 'Understanding Scaleway guest packages',
+          slug: 'understanding-scaleway-guest-packages',
+        },
+        {
           label: 'Understanding security groups for Private Network interfaces',
           slug: 'understanding-security-groups-private-network-interfaces',
         },
@@ -253,6 +269,10 @@ export const instancesMenu = {
         {
           label: 'Understanding Instance states',
           slug: 'instance-states',
+        },
+        {
+          label: 'Understanding scratch storage',
+          slug: 'understanding-scratch-storage',
         },
         {
           label: 'Identifying devices of an Instance',

@@ -67,6 +67,10 @@ export const domainsAndDnsMenu = {
           slug: 'manage-dns-records',
         },
         {
+          label: 'Import and export DNS zones',
+          slug: 'import-export-dns-zones',
+        },
+        {
           label: 'Add an external domain',
           slug: 'add-external-domain',
         },
@@ -86,7 +90,7 @@ export const domainsAndDnsMenu = {
       items: [
         {
           label: 'Domains and DNS API Reference',
-          slug: 'https://www.scaleway.com/en/developers/api/domains-and-dns/',
+          slug: 'https://www.scaleway.com/en/developers/api/domains-and-dns',
         },
       ],
       label: 'API/CLI',

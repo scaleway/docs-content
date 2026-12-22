@@ -34,6 +34,10 @@ export const siteToSiteVpnMenu = {
           label: 'Create and manage a VPN connection',
           slug: 'create-manage-vpn-connection',
         },
+        {
+          label: 'Create and manage a pre-shared key (PSK)',
+          slug: 'create-manage-psk',
+        },
       ],
       label: 'How to',
       slug: 'how-to',
@@ -42,7 +46,7 @@ export const siteToSiteVpnMenu = {
       items: [
         {
           label: 'Site-to-Site VPN API Reference',
-          slug: 'https://www.scaleway.com/en/developers/api/site-to-site-vpn/',
+          slug: 'https://www.scaleway.com/en/developers/api/site-to-site-vpn',
         },
       ],
       label: 'API/CLI',

@@ -23,7 +23,7 @@ export const auditTrailMenu = {
           slug: 'configure-audit-trail-permissions',
         },
         {
-          label: 'Use Audit Trail',
+          label: 'View events in Audit Trail',
           slug: 'use-audit-trail',
         },
         {
@@ -46,7 +46,7 @@ export const auditTrailMenu = {
       items: [
         {
           label: 'Audit Trail API Reference',
-          slug: 'https://www.scaleway.com/en/developers/api/audit-trail/',
+          slug: 'https://www.scaleway.com/en/developers/api/audit-trail',
         },
       ],
       label: 'API/CLI',

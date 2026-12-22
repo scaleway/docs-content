@@ -115,12 +115,6 @@ export const fileStorageMenu = {
       slug: 'faq',
     },
     {
-      items: [
-        {
-          label: 'I am experiencing locking issues',
-          slug: 'locking-issues',
-        },
-      ],
       label: 'Troubleshooting',
       slug: 'troubleshooting',
     },

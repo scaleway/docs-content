@@ -55,8 +55,8 @@ export const dediboxScalewayMenu = {
           slug: 'modify-server-options',
         },
         {
-          label: 'Mount an ISO using Virtual Media',
-          slug: 'mount-iso-virtual-media',
+          label: 'Install an OS using Virtual Media',
+          slug: 'install-os-virtual-media',
         },
       ],
       label: 'Configuration',

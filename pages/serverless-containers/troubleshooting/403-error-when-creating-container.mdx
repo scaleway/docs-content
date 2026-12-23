@@ -1,0 +1,52 @@
+---
+title: I get an HTTP 403 error when creating or updating a container
+description: Troubleshoot HTTP 403 PermissionDenied errors on CreateContainer and UpdateContainer calls using Audit Trail and required Scaleway IAM permission sets.
+tags: serverless-containers troubleshooting issue error 403 permission
+dates:
+  validation: 2026-12-22
+  posted: 2026-12-22
+---
+You get an HTTP 403 (PermissionDenied) error when calling the `CreateContainer` or `UpdateContainer` API, or when creating or updating a container from the console or with the `scw` CLI, even though you think you have the right permissions.
+
+## Problem
+
+Your API call to create or update a Serverless Container is rejected. You can confirm this using **Audit Trail** in your organization:
+
+1. In the [Scaleway console](https://console.scaleway.com/) side menu, go to **Monitoring** > **Audit Trail**.
+2. Search for the `containers.api.v1beta1.CreateContainer` or `containers.api.v1beta1.UpdateContainer` action.
+3. Verify that the corresponding call finished with an HTTP 403 status code.
+
+If the call is denied with a 403, the issue is very likely a lack of IAM permissions.
+
+## Cause
+
+Creating or updating a container requires more than the `ContainersFullAccess` permission set. Depending on what your container references, the identity making the API call needs the following permission sets:
+
+| Permission set | Scope | Required when |
+| ----- | ----- | ----- |
+| ContainersFullAccess | Project of the Serverless Containers namespace where the container is created or updated | Always |
+| ContainerRegistryReadOnly | Project where your `rg.<region>.scw.cloud` Container Registry image is located | Using a private registry image |
+| PrivateNetworksFullAccess | Project of the Private Network | Attaching your container to a Private Network |
+
+The `ContainerRegistryReadOnly` permission is checked before the container is deployed, to ensure the caller can read the content of the image. Similarly, `PrivateNetworksFullAccess` is needed to ensure the caller can attach the container to the Private Network.
+
+Missing any one of these permissions results in a 403 on the `CreateContainer` or `UpdateContainer` call.
+
+## Possible solutions
+
+1. **Check the identity that is actually used** – An API key usually only has the permissions of the application or user it belongs to, not your personal permissions.
+    - When calling the API with `scw` or `curl`, verify which API key is being used (`scw config`).
+    - When using the console, check the IAM member you are logged in with. 
+2. **Confirm the symptom with the Audit Trail** – Verify that the failing call is indeed `CreateContainer` or `UpdateContainer` and that it finished with a 403 error (see [Problem](#problem)).
+3. **Grant the required permission sets** – Ensure the identity used to call `CreateContainer`/`UpdateContainer` has:
+    - `ContainersFullAccess` on the project of the namespace where the container is being created.
+    - `ContainerRegistryReadOnly` on the project where your image is located, if you are using a private `rg.<region>.scw.cloud` image.
+    - `PrivateNetworksFullAccess` on the project of the Private Network, if you are attaching your container to one.
+4. Retry your `CreateContainer` or `UpdateContainer` call after the permissions are granted.
+
+## Going further
+
+* [Understanding IAM policies](/iam/policies-permissions/policy/)
+* [IAM permission sets](/iam/policies-permissions/permission-sets/)
+* [Use Private Networks](/serverless-containers/network-and-security/use-private-networks/)
+* [Manage a container](/serverless-containers/deployment/manage-a-container/)

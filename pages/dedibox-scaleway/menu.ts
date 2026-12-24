@@ -54,6 +54,10 @@ export const dediboxScalewayMenu = {
           label: 'Modify Dedibox options',
           slug: 'modify-server-options',
         },
+        {
+          label: 'Install an OS using Virtual Media',
+          slug: 'install-os-virtual-media',
+        },
       ],
       label: 'Configuration',
       slug: 'configuration',

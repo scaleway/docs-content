@@ -3,9 +3,12 @@ title: Containers autoscaling reference
 description: Learn how Scaleway Serverless Containers autoscaling works using request concurrency, CPU, or RAM metrics, minimum and maximum scale limits, and rolling updates.
 tags: serverless containers autoscaling scale up down min max
 dates:
-  validation: 2025-09-01
+  validation: 2026-12-28
   posted: 2025-02-18
+draftedBy: deepseek-v4.1-flash-1214
 ---
+
+Serverless Containers autoscaling adjusts the number of running instances based on request concurrency, CPU, or RAM usage. This page explains how the autoscaler reacts to load and how Scaleway distributes connections across instances.
 
 ## Benefits of autoscaling
 
@@ -39,11 +42,15 @@ When the maximum scale is reached, new requests are queued for processing. When 
 
 ### Autoscaler behavior
 
-The autoscaler decides to add new instances (scale up) when the number of concurrent requests defined (default is `80`) is reached.
+The autoscaler decides to add new instances (scale up) when the average number of concurrent requests across all instances reaches the configured concurrency threshold (default is `80`).
 
-The same autoscaler reduces the number of instances (scale down) to `1` when no more requests are received for 30 seconds.
+The autoscaler evaluates concurrency over a 60-second sliding window. If the average concurrency exceeds 2 times the configured threshold, a shorter 6-second window, called the panic window, can trigger a scale-up event faster.
 
-Scaling down to zero (if min-scale is set to `0`) happens after 15 minutes of inactivity.
+The same autoscaler reduces the number of instances (scale down) when the average concurrency across all instances drops below the configured threshold. When no new requests arrive for 30 seconds, the autoscaler reduces the number of instances to the configured minimum scale.
+
+The autoscaler bases scaling decisions on the average concurrency across all instances, not on the most loaded instance. A single busy instance can therefore process more concurrent requests than the threshold before the platform scales up.
+
+If you set min-scale to `0`, scaling down to zero happens after 15 minutes of inactivity.
 
 <Message type="note">
 Redeploying your resource does not entail downtime. See [Updates and restarts](#updates-and-restarts) for details on how instances are replaced during a rollout.
@@ -67,9 +74,21 @@ This parameter sets the maximum number of instances of your resource. You should
 
 ### Autoscaler behavior
 
-The autoscaler decides to start new instances when the existing instances' CPU or RAM usage exceeds the threshold you defined for a certain amount of time.
+The autoscaler decides to start new instances when the average CPU or RAM usage across all instances exceeds the threshold you defined for a certain amount of time.
 
-The same autoscaler decides to remove existing instances when the CPU or RAM usage of certain instances is reduced, and the remaining instances' usage does not exceed the threshold.
+The autoscaler compares the CPU or RAM threshold against the average usage of all instances, not against the usage of the most loaded instance. If one instance reaches 100% usage while the others remain idle, the average may stay below the threshold, which delays scale-up. You cannot configure this behavior. To reduce this effect, you can set a lower threshold, but this can trigger more frequent scaling events and increase costs.
+
+The same autoscaler decides to remove existing instances when the average CPU or RAM usage across all instances drops below the threshold.
+
+For CPU-bound workloads, such as single-threaded applications, consider using concurrency-based autoscaling with a low concurrency value. See [Containers concurrency](/serverless-containers/scaling-and-triggers/containers-concurrency/) for more information.
+
+## Request distribution
+
+Scaleway distributes new connections evenly across all healthy instances. With HTTP/1.1, Scaleway routes each new connection to a different instance.
+
+Keep-alive connections can send multiple requests to the same instance. If a client, or a load testing tool, reuses a single connection, the same container instance may handle several requests even when other instances are available. This can make instance load uneven and affect autoscaling. To distribute requests more evenly, minimize keep-alive connection reuse on the client side, or configure the load testing tool to open a new connection for each request. For example, set the `noConnectionReuse` option in k6.
+
+Switching the container protocol to HTTP/2 cleartext (`h2c`) does not significantly change how Scaleway distributes incoming requests. The `h2c` option changes how the container instance handles the protocol, not how Scaleway distributes connections between instances. Use this configuration mainly for applications that require HTTP/2, such as gRPC services. Scaleway gateways support HTTP/2 for incoming traffic, so clients may negotiate HTTP/2 even when the container uses HTTP/1.1. See the [Serverless Containers FAQ](/serverless-containers/faq/#which-protocols-are-supported-by-serverless-containers) for more information.
 
 ## Updates and restarts
 

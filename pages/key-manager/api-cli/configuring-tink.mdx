@@ -36,10 +36,10 @@ Open a terminal and export the following environment variables. Make sure that y
   export SCW_ACCESS_KEY="<access-key>"
   export SCW_SECRET_KEY="<secret-key>"
   export SCW_DEFAULT_ORGANIZATION_ID="<organization-id>"
-  export SCW_PROJECT_ID="<project-id>"
+  export SCW_DEFAULT_PROJECT_ID="<project-id>"
   export SCW_DEFAULT_REGION="<region>"
   export SCW_API_URL="<api-url>"
-  export SCW_KM_KEY_ID="<key-id>"
+  export SCW_KMS_KEY_ID="<key-id>"
   ```
 
 ## Setting up Tink
@@ -68,11 +68,11 @@ Open a terminal and export the following environment variables. Make sure that y
 
 ## Configuring Tink
 
-In order to use Tink for data encryption, you need to provide it with a key URI and a configuration file:
+In order to use Tink for data encryption, you need to provide it with a key URI and Scaleway credentials:
 
 - The key URI points to your key encryption key (KEK) in Scaleway Key Manager.
 
-- The configuration file grants Tink the necessary permissions to access and use the KEK identified by the Key URI.
+- Your Scaleway credentials grant Tink the necessary permissions to access and use the KEK identified by the key URI. The example uses the environment variables exported in the previous section.
 
 Tink generates a data encryption key (DEK) which will be used to encrypt your data. The DEK itself is then encrypted using the KEK from Key Manager. This ensures that the DEK is securely protected and can only be decrypted by someone with access to the KEK.
 
@@ -84,32 +84,44 @@ Scaleway supports the **Go Tink provider**.
 2. Copy the following template and paste it into a `.go` file:
 
     ```go
+    package main
+
     import (
-        "github.com/scaleway/scaleway-sdk-go/scw" //  Library that helps your Go program interact with Scaleway
-        "github.com/tink-crypto/tink-go/v2/aead" // Tink library
-        "github.com/scaleway/tink-go-scwkms/integration/scwkms" // Scaleway's Tink extension
+        "fmt"
+        "log"
+        "os"
+
+        "github.com/scaleway/scaleway-sdk-go/scw"
+        "github.com/scaleway/tink-go-scwkms/integration/scwkms"
     )
 
-    const region = "<REGION>"                              // Replace the placeholder with the region where your key is created
-    const keyID = "7f967268-bebb-43b0-9fe2-e13bd23bf421" // Replace the placeholder with the unique ID of your key encryption key
+    func main() {
+        region := os.Getenv("SCW_DEFAULT_REGION")
+        keyID := os.Getenv("SCW_KMS_KEY_ID")
 
-    keyURIPrefix := "scw-kms://regions/" + region + "/keys/"
-    keyURI := keyURIPrefix + keyID
+        keyURIPrefix := "scw-kms://regions/" + region + "/keys/"
+        keyURI := keyURIPrefix + keyID
 
-    // Set up a connection to Scaleway
-    config, _ := scw.LoadConfig() // Loads your Scaleway configuration
-    profile, _ := config.GetActiveProfile() // Gets the active profile (your account settings)
+        // Set up the connection to Scaleway using environment variables
+        kms, err := scwkms.NewClientWithOptions(
+            keyURIPrefix,
+            scw.WithEnv(),
+        )
+        if err != nil {
+            log.Fatal(err)
+        }
 
-    // Set up the connection to use your key in Key Manager
-    kms, _ := scwkms.NewClientWithOptions(
-        keyURIPrefix,
-        scw.WithProfile(profile), // Uses your account profile
-        scw.WithEnv(), // Uses environment settings
-    )
-    // Prepare the key for encryption and decryption
-    kekAEAD, _ := kms.GetAEAD(keyURI)
+        // Prepare the key for encryption and decryption
+        kekAEAD, err := kms.GetAEAD(keyURI)
+        if err != nil {
+            log.Fatal(err)
+        }
+
+        fmt.Println("Key Manager client configured for key:", keyID)
+        _ = kekAEAD // Use kekAEAD to encrypt and decrypt data
+    }
     ```
-3. Replace the placeholder values with your own.
+3. Replace the placeholder values in your environment variables with your own.
 
     <Message type="note">
      The `kekAEAD` object represents the key in Scaleway’s Key Manager. It allows you to encrypt payloads and decrypt ciphertexts.

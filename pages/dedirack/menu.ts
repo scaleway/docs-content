@@ -22,7 +22,7 @@ export const dedirackMenu = {
       items: [
         {
           label: 'Dedirack offers and specifications',
-          slug: 'dedirack-offers-specifications',
+          slug: 'offers-specifications',
         },
         {
           label: 'Power architecture and electrical guidelines',

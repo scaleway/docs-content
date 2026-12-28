@@ -69,6 +69,10 @@ export const dataOrchestratorMenu = {
           slug: 'dsl-reference',
         },
         {
+          label: 'DSL tasks',
+          slug: 'dsl-tasks',
+        },
+        {
           label: 'Workflow schema',
           slug: 'workflow-schema',
         },

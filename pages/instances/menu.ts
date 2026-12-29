@@ -210,6 +210,9 @@ export const instancesMenu = {
           label: 'Instances Shared Responsibility Model',
           slug: 'instances-shared-responsibility-model',
         },
+        { label: 'Proportional resource allocation', 
+          slug: 'proportional-resource-allocation',
+        },
         {
           label: 'Instances internet and Block Storage bandwidth overview',
           slug: 'instances-bandwidth-overview',

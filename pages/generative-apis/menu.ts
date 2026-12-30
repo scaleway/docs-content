@@ -202,6 +202,10 @@ export const generativeApisMenu = {
           label: 'OpenAI API compatibility',
           slug: 'openai-compatibility',
         },
+        {
+          label: 'TypeSafe API compatibility',
+          slug: 'typesafe-compatibility',
+        },
       ],
       label: 'API/CLI',
       slug: 'api-cli',

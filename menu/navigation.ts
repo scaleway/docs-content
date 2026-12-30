@@ -26,6 +26,7 @@ import { dediboxNetworkMenu } from '../pages/dedibox-network/menu'
 import { dediboxRpnMenu } from '../pages/dedibox-rpn/menu'
 import { dediboxScalewayMenu } from '../pages/dedibox-scaleway/menu'
 import { dediboxVpsMenu } from '../pages/dedibox-vps/menu'
+import { dedirackMenu } from '../pages/dedirack/menu'
 import { domainsAndDnsMenu } from '../pages/domains-and-dns/menu'
 import { edgeServicesMenu } from '../pages/edge-services/menu'
 import { elasticMetalMenu } from '../pages/elastic-metal/menu'
@@ -253,6 +254,12 @@ export default [
         ],
         label: 'Dedibox Network',
         category: 'dedibox-network',
+      },
+      {
+        icon: 'DatacenterCategoryIcon',
+        items: [dedirackMenu],
+        label: 'Dedirack',
+        category: 'dedirack',
       },
     ],
     label: 'Dedibox',

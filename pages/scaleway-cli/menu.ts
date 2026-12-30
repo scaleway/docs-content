@@ -11,6 +11,10 @@ export const scalewayCliMenu = {
           slug: 'cli-reference',
         },
         {
+          label: 'CLI utilities',
+          slug: 'cli-utilities',
+        },
+        {
           label: 'Console CLI keyboard shortcuts',
           slug: 'console-keyboard-shortcuts',
         },

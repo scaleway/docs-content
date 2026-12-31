@@ -1,0 +1,297 @@
+---
+title: TypeSafe API compatibility
+description: Use Scaleway Generative APIs with the TypeSafe System One API and client SDKs. TypeSafe compatibility applies to the /v1/systemone endpoint only.
+tags: generative-apis ai-data typesafe systemone
+dates:
+  validation: 2026-12-30
+  posted: 2026-12-30
+---
+
+import Requirements from '@macros/iam/requirements.mdx'
+
+You can use the [TypeSafe System One API](https://docs.typesafe.ai/api/system-one) with Scaleway Generative APIs. Scaleway targets **TypeSafe API compatibility for the `POST /v1/systemone` endpoint only**, so you can reuse TypeSafe's client SDKs and any TypeSafe-compatible client by pointing them at `https://api.scaleway.ai` with your Scaleway API key.
+
+<Message type="important">
+  TypeSafe API compatibility applies **only to the `/v1/systemone` endpoint**.
+
+  - The TypeSafe `GET /v1/models` endpoint (which returns `{"models": [...]}`) is **not** exposed in TypeSafe format on Scaleway. Use Scaleway's [Models API](https://www.scaleway.com/en/developers/api/generative-apis/models), which follows the OpenAI-compatible format, or the [supported models](https://www.scaleway.com/en/docs/generative-apis/model-capabilities/supported-models/) page.
+  - All other Generative APIs endpoints are unchanged and keep their existing compatibility. Refer to the [OpenAI Compatible API](https://www.scaleway.com/en/developers/api/generative-apis) documentation.
+
+  For the full request and response schema, see the [TypeSafe Compatible API](https://www.scaleway.com/en/developers/api/generative-apis/typesafe-compatible-api) reference.
+</Message>
+
+<Requirements />
+
+
+  - A Scaleway account logged in to the [console](https://console.scaleway.com/organization)
+  - A valid [API key](https://www.scaleway.com/en/docs/iam/how-to/create-api-keys/) with sufficient [IAM permissions](https://www.scaleway.com/en/docs/iam/reference-content/permission-sets/) to perform the actions described on this page
+  - [Installed `curl`](https://curl.se/download.html)
+  - For the SDK examples: Python 3.11 or later, or Node.js 22 or later
+
+## What is System One?
+
+System One models answer **typed questions** about content you supply. Each request sends a **state** (the content to evaluate: a string, a JSON object, or an array) and one or more named **questions**, and returns one typed **answer per question**, under the same names. You can mix question types in one request:
+
+| Question type | What it answers | Returns |
+|:---|:---|:---|
+| [Noul](https://docs.typesafe.ai/primitives/noul) | Is this statement true? | `noul`, the probability of yes or true (0 to 1) |
+| [Choice](https://docs.typesafe.ai/primitives/choice) | Which of these options? | `choice`, `probabilities`, `confidence` |
+| [Score](https://docs.typesafe.ai/primitives/score) | Which level on this rubric? | `score`, `legend`, `probabilities`, `confidence` |
+
+Answers are constrained to the options or levels you define, so your code can compare, threshold, or sort them directly.
+
+## Asking questions with cURL
+
+The endpoint is `POST https://api.scaleway.ai/v1/systemone`. Authenticate with your Scaleway API key in the `Authorization` header.
+
+1. (Optional) Set your API key in an environment variable:
+
+    ```bash
+    export SCW_SECRET_KEY="<API secret key>"
+    ```
+
+2. Send a request with mixed question types:
+
+    ```bash
+    curl https://api.scaleway.ai/v1/systemone \
+      -H "Authorization: Bearer $SCW_SECRET_KEY" \
+      -H "Content-Type: application/json" \
+      -d '{
+        "model": "elephant-1",
+        "state": "Our API integration started returning 500 errors on every request about 20 minutes ago, and we cannot process any customer orders until this is fixed.",
+        "questions": {
+          "department": {
+            "type": "choice",
+            "instructions": "Which team should handle this?",
+            "criteria": {
+              "billing": "Payment or subscription issues",
+              "technical": "Bugs or integration problems",
+              "sales": "Pricing or account questions"
+            }
+          },
+          "frustration": {
+            "type": "score",
+            "instructions": "How frustrated does the customer appear?",
+            "criteria": [
+              "Calm, just stating facts",
+              "Frustrated but civil",
+              "Very angry, strong language"
+            ]
+          },
+          "is_urgent": {
+            "type": "noul",
+            "instructions": "The message conveys urgency or time-sensitivity"
+          }
+        }
+      }'
+    ```
+
+3. The response contains one typed answer per question name:
+
+    ```json
+    {
+      "model": "elephant-1",
+      "answers": {
+        "department": {
+          "type": "choice",
+          "choice": "technical",
+          "confidence": 1.0,
+          "probabilities": { "billing": 0.0, "technical": 1.0, "sales": 0.0 }
+        },
+        "frustration": {
+          "type": "score",
+          "score": 0.59,
+          "confidence": 0.38,
+          "legend": {
+            "0": "Calm, just stating facts",
+            "1": "Frustrated but civil",
+            "2": "Very angry, strong language"
+          },
+          "probabilities": { "0": 0.41, "1": 0.59, "2": 0.0 }
+        },
+        "is_urgent": {
+          "type": "noul",
+          "noul": 0.99
+        }
+      },
+      "usage": { "input_tokens": 428, "output_tokens": 73 }
+    }
+    ```
+
+    <Message type="note">
+    These are example results; values can change between model releases.
+    </Message>
+
+You can also pass `model` as a query parameter (`/v1/systemone?model=elephant-1`). If you supply it in both the query and the body, the values must match exactly.
+
+<Message type="note">
+Use the `elephant-1` model, available in the Scaleway [supported models](https://www.scaleway.com/en/docs/generative-apis/model-capabilities/supported-models/) catalog. Its full name is `baselabs/elephant-1`.
+</Message>
+
+## Using the TypeSafe Python SDK
+
+Install the [TypeSafe Python SDK](https://docs.typesafe.ai/sdk/python) and override the base URL to point at Scaleway. The SDK appends `/v1/systemone` to the base URL, so set `base_url` to `https://api.scaleway.ai` (without `/v1`).
+
+```bash
+pip install typesafe-sdk
+```
+
+```python
+import os
+
+from typesafe_sdk import Choice, Noul, Score, TypeSafeClient
+
+ticket = (
+    "Our API integration started returning 500 errors on every request about "
+    "20 minutes ago, and we cannot process any customer orders until this is fixed."
+)
+
+with TypeSafeClient(
+    base_url="https://api.scaleway.ai",          # Scaleway Generative APIs
+    api_key=os.environ["SCW_SECRET_KEY"],         # Your Scaleway API secret key
+    model="elephant-1",                           # Scaleway model ID
+    compression=False,                            # Send uncompressed request bodies
+) as client:
+    response = client.system_one(
+        state=ticket,
+        questions={
+            "department": Choice(
+                instructions="Which team should handle this?",
+                criteria={
+                    "billing": "Payment or subscription issues",
+                    "technical": "Bugs or integration problems",
+                    "sales": "Pricing or account questions",
+                },
+            ),
+            "frustration": Score(
+                instructions="How frustrated does the customer appear?",
+                criteria=[
+                    "Calm, just stating facts",
+                    "Frustrated but civil",
+                    "Very angry, strong language",
+                ],
+            ),
+            "is_urgent": Noul(
+                instructions="The message conveys urgency or time-sensitivity",
+            ),
+        },
+    )
+
+print(response.answers["department"].choice)
+print(response.answers["frustration"].score)
+print(response.answers["is_urgent"].noul)
+```
+
+You can also configure the client with environment variables:
+
+```bash
+export TYPESAFE_API_KEY="$SCW_SECRET_KEY"
+export TYPESAFE_BASE_URL="https://api.scaleway.ai"
+export TYPESAFE_DEFAULT_MODEL="elephant-1"
+```
+
+<Message type="tip">
+  Always set the model explicitly: the TypeSafe SDKs default to a model name that is not a Scaleway model ID. Use `elephant-1`.
+</Message>
+
+## Using the TypeSafe JavaScript or TypeScript SDK
+
+Install the [TypeSafe JavaScript SDK](https://docs.typesafe.ai/sdk/javascript) and set `baseURL` to `https://api.scaleway.ai`:
+
+```bash
+npm install @typesafe-ai/sdk
+npm pkg set type=module
+```
+
+```javascript
+import { choice, noul, score, TypeSafeClient } from "@typesafe-ai/sdk";
+
+const ticket =
+  "Our API integration started returning 500 errors on every request about 20 minutes ago, and we cannot process any customer orders until this is fixed.";
+
+const client = new TypeSafeClient({
+  baseURL: "https://api.scaleway.ai", // Scaleway Generative APIs
+  apiKey: process.env.SCW_SECRET_KEY, // Your Scaleway API secret key
+  defaultModel: "elephant-1",          // Scaleway model ID
+  compression: false,                  // Send uncompressed request bodies
+});
+
+const response = await client.systemOne({
+  state: ticket,
+  questions: {
+    department: choice("Which team should handle this?", {
+      billing: "Payment or subscription issues",
+      technical: "Bugs or integration problems",
+      sales: "Pricing or account questions",
+    }),
+    frustration: score("How frustrated does the customer appear?", [
+      "Calm, just stating facts",
+      "Frustrated but civil",
+      "Very angry, strong language",
+    ]),
+    is_urgent: noul("The message conveys urgency or time-sensitivity"),
+  },
+});
+
+console.log(response.answers.department.choice);
+console.log(response.answers.frustration.score);
+console.log(response.answers.is_urgent.noul);
+```
+
+<Message type="note">
+  Do not call `client.models.list()` against Scaleway: it targets the TypeSafe `GET /v1/models` format, which is not part of TypeSafe compatibility on Scaleway. Use the Scaleway [Models API](https://www.scaleway.com/en/developers/api/generative-apis/models) instead.
+</Message>
+
+## Differences from the TypeSafe API
+
+| Topic | On Scaleway |
+|:---|:---|
+| Supported endpoints | `POST /v1/systemone` only. |
+| Supported question types | `noul`, `choice`, and `score`. |
+| Model | `elephant-1` (full name `baselabs/elephant-1`). Set it explicitly; the TypeSafe SDKs' default model is not a Scaleway model ID. |
+| Model listing | Use Scaleway's `/v1/models` (OpenAI-compatible format). TypeSafe's `GET /v1/models` format (`{"models": [...]}`) is not available, so the TypeSafe SDKs' `models.list()` method does not work against Scaleway. |
+| Authentication | Scaleway API key: `Authorization: Bearer $SCW_SECRET_KEY`. TypeSafe API keys are not used. |
+| SDK base URL | Point the TypeSafe SDKs at `https://api.scaleway.ai` (or set `TYPESAFE_BASE_URL`). |
+| SDK request bodies | Set `compression=False` (Python) or `compression: false` (JavaScript/TypeScript) so the SDKs send uncompressed request bodies. |
+| Rate limits and quotas | Managed by Scaleway. See [Rate limits for Serverless](/generative-apis/costs-and-limits/rate-limits/). |
+| Pricing and billing | Billed by Scaleway on your Scaleway invoice. Refer to the [Scaleway pricing page](https://www.scaleway.com/en/pricing/model-as-a-service/). |
+| Request and response format | Follows the [TypeSafe System One API](https://docs.typesafe.ai/api/system-one) for the `noul`, `choice`, and `score` question types, including error status codes (`400`, `401`, `413`, `422`, `429`, `529`). |
+
+## Request limits and errors
+
+| Rule | Limit |
+|:---|:---|
+| Questions | At most 32 questions per request. |
+| Choice options | At most 255 options in the `criteria` of a Choice question. |
+| Score levels | At most 10 ordered levels in the `criteria` of a Score question. |
+| Body size | At most 32 MiB (headers excluded). |
+| Encoding | UTF-8 JSON without a byte order mark. |
+| Nesting | At most 64 nested levels in each of `state`, `instructions`, and `criteria`. |
+| Numbers | Finite numbers only. |
+
+Exceeding the questions, Choice-options, or Score-levels limit returns `400` with Scaleway's error object, for example:
+
+```json
+{
+  "error": {
+    "code": 400,
+    "message": "payload validation: count of questions must be at most 32",
+    "type": "bad_request",
+    "param": "questions"
+  }
+}
+```
+
+For Choice and Score criteria, `param` is `criteria` and `message` names the question, for example `payload validation: criteria of question 'tone' must have at most 255 options`. Other errors use standard HTTP status codes with a JSON body: Scaleway gateway errors use the `error` object above, and errors returned by the model backend use the TypeSafe `detail` shape (a `422` validation error lists the offending fields in `detail` with `loc`, `msg`, and `type`). On `429` or `529`, retry with exponential backoff and follow the `retry-after` header. The TypeSafe SDKs retry these requests automatically.
+
+See [Understanding errors](/generative-apis/api-cli/understanding-errors/) for more information about Scaleway error responses.
+
+## Going further
+
+- [TypeSafe Compatible API reference](https://www.scaleway.com/en/developers/api/generative-apis/typesafe-compatible-api)
+- [TypeSafe System One API documentation](https://docs.typesafe.ai/api/system-one)
+- [TypeSafe question primitives](https://docs.typesafe.ai/primitives)
+- [TypeSafe best practices](https://docs.typesafe.ai/best-practices)
+- [Generative APIs Documentation](/generative-apis/)
+- [Generative APIs FAQ](https://www.scaleway.com/en/docs/generative-apis/faq/)
+- [Contact Scaleway support](https://console.scaleway.com/support/tickets)
